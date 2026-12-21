@@ -794,12 +794,13 @@ class FormularioResultadoService
     /** A coluna calculada fica fora do corpo: o CultBR aceita a linha sem ela. */
     private function comoLinhas(array $questao, array $linhas): array
     {
-        $colunas = FormularioTabela::daQuestao($questao)->colunas;
+        $tabela = FormularioTabela::daQuestao($questao);
+        $colunas = $tabela->colunas;
         $tipos = array_column($colunas, 'tipo', 'id');
         $calculadas = array_column(array_filter($colunas, fn(array $coluna) => $coluna['formula'] !== null), 'id');
 
-        return array_map(function (array $linha) use ($tipos, $calculadas) {
-            $linha = array_diff_key($linha, array_flip($calculadas));
+        return array_map(function (array $linha, int $indice) use ($tipos, $calculadas, $tabela) {
+            $linha = array_diff_key(array_replace($linha, $tabela->linhasFixas[$indice] ?? []), array_flip($calculadas));
 
             return array_combine(
                 array_keys($linha),
@@ -809,7 +810,7 @@ class FormularioResultadoService
                     $linha,
                 ),
             );
-        }, $linhas);
+        }, array_values($linhas), array_keys(array_values($linhas)));
     }
 
     private function isCelulaNumerica(string $tipo, mixed $celula): bool

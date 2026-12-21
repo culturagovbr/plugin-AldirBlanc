@@ -405,6 +405,30 @@ class FormularioResultadoServiceTest extends TestCase
         });
     }
 
+    public function testEnvioLevaACelulaFixadaDoFormularioEAQuantidadeDoGestor(): void
+    {
+        $edital = $this->editalComTipo(null);
+        $this->app->em->getConnection()->executeStatement(
+            'INSERT INTO opportunity_meta (object_id, key, value) VALUES (:id, :key, :value)',
+            ['id' => $edital->id, 'key' => Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, 'value' => json_encode([
+                'id_formulario' => 1, 'id_formulario_versao' => 657, 'versao' => 14,
+                'respostas' => [2984 => array_map(fn(string $quantidade) => ['quantidade' => $quantidade], ['3', '1', '0', '2', '0'])],
+            ])],
+        );
+
+        $this->comFormulario(5, 'estrutura-tipo-5-versao-657', function (FormularioResultadoService $servico) use ($edital) {
+            $corpo = array_column($servico->conteudoParaEnvio($edital)['respostas'], 'resposta', 'id_par_questao');
+
+            $this->assertSame([
+                ['quantidade' => 3, 'grupo' => 'Contemplados em ampla concorrência'],
+                ['quantidade' => 1, 'grupo' => 'Contemplados em cotas para pessoas negras'],
+                ['quantidade' => 0, 'grupo' => 'Contemplados em cotas para pessoas indígenas'],
+                ['quantidade' => 2, 'grupo' => 'Contemplados em cotas para pessoas com deficiência'],
+                ['quantidade' => 0, 'grupo' => 'Contemplados em cotas para outros grupos'],
+            ], $corpo[18387]['resposta'] ?? null);
+        });
+    }
+
     public function testEspelhosMostramODadoDoEditalForaDasRespostas(): void
     {
         $edital = $this->editalComTipo('TCC Pontos de Cultura', str_repeat('a', 700));
