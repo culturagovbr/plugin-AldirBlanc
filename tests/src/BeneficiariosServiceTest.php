@@ -283,6 +283,20 @@ class BeneficiariosServiceTest extends TestCase
         $this->assertSame(['modelo' => 'pontos_de_cultura', 'celulas' => ['cota' => 'Outra']], json_decode($gravado, true));
     }
 
+    public function testCelulaDeVariosValoresEGravadaERelidaComoLista(): void
+    {
+        [$raiz, $fase] = $this->editalComCategorias();
+        $contemplada = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        $service = $this->service('modelo-pontos-de-cultura-edital-54042');
+
+        $linha = $service->salvarCelulas($raiz, (int) $contemplada->id, ['povos_comunidades_tradicionais' => ['Benzedeiros', 'Vazanteiros'], 'raca_etnia' => ['Preta']]);
+
+        $this->assertSame(['Benzedeiros', 'Vazanteiros'], $this->celula($linha, 'povos_comunidades_tradicionais'));
+        $this->assertSame(['Benzedeiros', 'Vazanteiros'], $this->celula($service->pagina($raiz, 0, 20)['linhas'][0], 'povos_comunidades_tradicionais'));
+        $this->assertArrayNotHasKey('povos_comunidades_tradicionais', $linha['pendencias']);
+        $this->assertNull($this->celula($linha, 'raca_etnia'), 'lista só entra na coluna de vários valores');
+    }
+
     public function testOQueOGestorDigitouVenceODadoDaInscricao(): void
     {
         [$raiz, $fase] = $this->editalComCategorias([['label' => 'faixa 1', 'limit' => 1, 'value' => 1000]]);

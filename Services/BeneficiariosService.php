@@ -18,6 +18,8 @@ class BeneficiariosService
     /** Um campo só pode guardar CPF ou CNPJ: o tamanho sem a máscara diz a qual das duas colunas ele serve. */
     private const TAMANHO_DO_OUTRO_DOCUMENTO = ['cpf' => 14, 'cnpj' => 11];
 
+    private const LISTA_MULTIPLA = 'lista_multipla';
+
     private LinhasBeneficiariosService $linhas;
     private ResultadoDeParaService $dePara;
 
@@ -259,11 +261,12 @@ class BeneficiariosService
         return $isDeOutroTipo ? null : $respondido;
     }
 
-    /** Só coluna do modelo entra no override; a célula nula sai dele e volta ao valor da ficha. */
+    /** Só coluna do modelo entra no override; lista só na coluna de vários valores; a célula nula volta ao valor da ficha. */
     private function celulasAceitas(array $recebidas, array $override): array
     {
-        foreach (array_column($this->planilha['colunas'], 'coluna') as $coluna) {
-            if (!array_key_exists($coluna, $recebidas) || is_array($recebidas[$coluna])) {
+        foreach (array_column($this->planilha['colunas'], 'tipo', 'coluna') as $coluna => $tipo) {
+            $isLista = is_array($recebidas[$coluna] ?? null);
+            if (!array_key_exists($coluna, $recebidas) || ($isLista && $tipo !== self::LISTA_MULTIPLA)) {
                 continue;
             }
 
@@ -272,7 +275,7 @@ class BeneficiariosService
                 continue;
             }
 
-            $override[$coluna] = (string) $recebidas[$coluna];
+            $override[$coluna] = $isLista ? array_values(array_map('strval', array_filter($recebidas[$coluna], 'is_scalar'))) : (string) $recebidas[$coluna];
         }
 
         return $override;
