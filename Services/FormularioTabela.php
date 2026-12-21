@@ -14,12 +14,15 @@ final class FormularioTabela
     /**
      * @param list<array> $colunas
      * @param array<string, array> $rodape célula do rodapé por id de coluna
+     * @param list<array<string, mixed>> $linhasFixas valor das células fixadas, por linha do formulário
      */
     private function __construct(
         array $colunas,
         public readonly int $minLinhas,
         public readonly ?int $maxLinhas,
         public readonly array $rodape = [],
+        public readonly array $linhasFixas = [],
+        public readonly bool $permiteNovasLinhas = true,
     ) {
         $ids = array_column($colunas, 'id');
         $this->colunas = array_map(fn(array $coluna) => self::comOperandosConferidos($coluna, $ids), $colunas);
@@ -60,6 +63,19 @@ final class FormularioTabela
             (int) ($tabela['minLinhas'] ?? self::MIN_LINHAS_PADRAO),
             isset($tabela['maxLinhas']) ? (int) $tabela['maxLinhas'] : null,
             $tabela['linhaRodape']['celulas'] ?? [],
+            self::celulasFixadas($tabela['linhas'] ?? []),
+            ($tabela['permitirNovasLinhas'] ?? true) !== false,
+        );
+    }
+
+    private static function celulasFixadas(array $linhas): array
+    {
+        return array_map(
+            fn(array $linha) => array_map(
+                fn(array $celula) => $celula['valor'] ?? null,
+                array_filter($linha['celulas'] ?? [], fn(mixed $celula) => is_array($celula) && !empty($celula['fixado'])),
+            ),
+            array_values(array_filter($linhas, is_array(...))),
         );
     }
 

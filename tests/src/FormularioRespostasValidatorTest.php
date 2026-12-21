@@ -301,6 +301,91 @@ class FormularioRespostasValidatorTest extends TestCase
         ])]);
     }
 
+    private const GRUPOS_DA_1_5 = [
+        'Contemplados em ampla concorrência',
+        'Contemplados em cotas para pessoas negras',
+        'Contemplados em cotas para pessoas indígenas',
+        'Contemplados em cotas para pessoas com deficiência',
+        'Contemplados em cotas para outros grupos',
+    ];
+
+    private function contempladosPorGrupo(array $quantidades, array $grupos = self::GRUPOS_DA_1_5): array
+    {
+        return array_map(fn(string $grupo, mixed $quantidade) => ['grupo' => $grupo, 'quantidade' => $quantidade], $grupos, $quantidades);
+    }
+
+    private function da15(): FormularioRespostasValidator
+    {
+        return new FormularioRespostasValidator($this->respostaDaConecta('estrutura-tipo-5-versao-657'));
+    }
+
+    public function testLinhasFixasAceitamAQuantidadeNaOrdemDoFormulario(): void
+    {
+        $linhas = $this->contempladosPorGrupo([3, 1, 0, 2, 0]);
+
+        $this->assertArrayNotHasKey(2984, $this->da15()->validate([2984 => $linhas]));
+        $this->assertArrayNotHasKey(2984, $this->da15()->pendencias([2984 => $linhas]));
+    }
+
+    public function testCelulaFixadaAusenteEAceita(): void
+    {
+        $linhas = array_map(fn(int $quantidade) => ['quantidade' => $quantidade], [3, 1, 0, 2, 0]);
+
+        $this->assertArrayNotHasKey(2984, $this->da15()->validate([2984 => $linhas]));
+    }
+
+    public function testLinhaForaDaOrdemDoFormularioEInvalida(): void
+    {
+        $grupos = self::GRUPOS_DA_1_5;
+        [$grupos[0], $grupos[1]] = [$grupos[1], $grupos[0]];
+
+        $this->assertSame('linha 1: a coluna grupo não pode ser alterada', $this->da15()->validate([2984 => $this->contempladosPorGrupo([3, 1, 0, 2, 0], $grupos)])[2984] ?? null);
+    }
+
+    public function testGrupoAlteradoEInvalido(): void
+    {
+        $grupos = self::GRUPOS_DA_1_5;
+        $grupos[4] = 'Outro grupo';
+
+        $this->assertArrayHasKey(2984, $this->da15()->validate([2984 => $this->contempladosPorGrupo([3, 1, 0, 2, 0], $grupos)]));
+    }
+
+    public function testQuantidadeVaziaPende(): void
+    {
+        $linhas = $this->contempladosPorGrupo([3, null, 0, 2, 0]);
+
+        $this->assertArrayNotHasKey(2984, $this->da15()->validate([2984 => $linhas]));
+        $this->assertArrayHasKey(2984, $this->da15()->pendencias([2984 => $linhas]));
+    }
+
+    private function tabelaDeLinhasFixas(bool $permiteNovasLinhas): FormularioRespostasValidator
+    {
+        return $this->validator([$this->questao([
+            'tipo_questao' => 'tabela',
+            'config' => ['tabela' => [
+                'minLinhas' => 0,
+                'permitirNovasLinhas' => $permiteNovasLinhas,
+                'colunas' => [['id' => 'grupo', 'nome' => 'Grupo', 'tipo' => 'text', 'somenteLeitura' => true], ['id' => 'quantidade', 'nome' => 'Quantidade', 'tipo' => 'number']],
+                'linhas' => [['celulas' => ['grupo' => ['valor' => 'A', 'fixado' => true], 'quantidade' => ['valor' => null, 'fixado' => false]]]],
+            ]],
+        ])]);
+    }
+
+    public function testLinhaAlemDasDoFormularioSoQuandoElePermite(): void
+    {
+        $linhas = [['grupo' => 'A', 'quantidade' => 1], ['grupo' => 'B', 'quantidade' => 2]];
+
+        $this->assertSame('a tabela aceita só as linhas do formulário', $this->tabelaDeLinhasFixas(false)->validate([10 => $linhas])[10] ?? null);
+        $this->assertArrayNotHasKey(10, $this->tabelaDeLinhasFixas(true)->validate([10 => $linhas]));
+    }
+
+    public function testTabelaSemLinhasFixasAceitaQualquerTexto(): void
+    {
+        $validator = $this->tabelaComColuna([]);
+
+        $this->assertArrayNotHasKey(10, $validator->validate([10 => [['c' => 'qualquer'], ['c' => 'outro']]]));
+    }
+
     #[DataProvider('documentosDeColuna')]
     public function testColunaSoConfereDocumentoOndeHaMascara(?string $mascara, string $documento, string $erro, string $pendencia): void
     {

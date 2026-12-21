@@ -436,10 +436,15 @@ final class FormularioRespostasValidator
             return FormularioVeredito::invalida("a tabela aceita no máximo {$tabela->maxLinhas} linhas");
         }
 
+        if (!$tabela->permiteNovasLinhas && count($valor) > count($tabela->linhasFixas)) {
+            return FormularioVeredito::invalida('a tabela aceita só as linhas do formulário');
+        }
+
         $vereditos = [];
 
         foreach ($valor as $indice => $linha) {
-            $vereditos[] = $this->confereLinha($tabela, $linha)?->comNome('linha ' . ($indice + 1));
+            $vereditos[] = ($this->confereFixadas($tabela->linhasFixas[$indice] ?? [], $linha) ?? $this->confereLinha($tabela, $linha))
+                ?->comNome('linha ' . ($indice + 1));
         }
 
         if (count($valor) < $tabela->minLinhas) {
@@ -447,6 +452,18 @@ final class FormularioRespostasValidator
         }
 
         return FormularioVeredito::maisGrave($vereditos);
+    }
+
+    /** A célula fixada vale o que o formulário publicou, na posição da linha; ausente, o envio a completa. */
+    private function confereFixadas(array $fixadas, array $linha): ?FormularioVeredito
+    {
+        foreach ($fixadas as $coluna => $valor) {
+            if (($linha[$coluna] ?? $valor) !== $valor) {
+                return FormularioVeredito::invalida("a coluna {$coluna} não pode ser alterada");
+            }
+        }
+
+        return null;
     }
 
     private function confereLinha(FormularioTabela $tabela, array $linha): ?FormularioVeredito
