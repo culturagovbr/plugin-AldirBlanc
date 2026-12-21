@@ -8,6 +8,7 @@ use AldirBlanc\Services\FormularioResultadoService;
 use Tests\Abstract\TestCase;
 use Tests\AldirBlanc\Doubles\FakeIntegrationProvider;
 use Tests\AldirBlanc\Doubles\InMemoryProvider;
+use Tests\AldirBlanc\Traits\LoadsConectaResponses;
 use Tests\AldirBlanc\Traits\SendsOpportunityThroughJob;
 use Tests\Traits\UserDirector;
 
@@ -16,6 +17,7 @@ class FormularioResultadoServiceTest extends TestCase
 {
     use UserDirector;
     use SendsOpportunityThroughJob;
+    use LoadsConectaResponses;
 
     private function comServico(int $formularioCacheTTL, callable $exercicio, int $cacheTTL = 0): void
     {
@@ -318,6 +320,30 @@ class FormularioResultadoServiceTest extends TestCase
             $servico->conteudoParaEnvio($edital);
 
             $this->assertCount(2, FakeIntegrationProvider::$formulariosBuscados);
+        });
+    }
+
+    public function testColunaCalculadaFicaForaDoCorpoEAsEditaveisViajamComoNumero(): void
+    {
+        $edital = $this->createOpportunity($this->userDirector->createUser());
+        $linha = ['nome_categoria' => 'Música', 'quantidade_contemplados' => '3', 'valor_individual' => '40000.00', 'valor_total_categoria' => 120000];
+        $this->app->em->getConnection()->executeStatement(
+            'INSERT INTO opportunity_meta (object_id, key, value) VALUES (:id, :key, :value)',
+            ['id' => $edital->id, 'key' => Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, 'value' => json_encode([
+                'id_formulario' => 40, 'id_formulario_versao' => 664, 'versao' => 14, 'respostas' => [2241 => [$linha]],
+            ])],
+        );
+
+        $this->comServico(0, function (FormularioResultadoService $servico) use ($edital) {
+            FakeIntegrationProvider::$aoBuscarTipoAcao = fn() => 12;
+            FakeIntegrationProvider::$aoBuscarFormulario = fn() => $this->respostaDaConecta('estrutura-tipo-12-versao-664');
+
+            $corpo = array_column($servico->conteudoParaEnvio($edital)['respostas'], 'resposta', 'id_par_questao');
+
+            $this->assertSame(
+                [['nome_categoria' => 'Música', 'quantidade_contemplados' => 3, 'valor_individual' => 40000]],
+                $corpo[18610]['resposta'],
+            );
         });
     }
 

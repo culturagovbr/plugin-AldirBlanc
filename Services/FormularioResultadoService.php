@@ -682,18 +682,25 @@ class FormularioResultadoService
         return is_array($escolha) ? "{$rotulos[$id]}: {$escolha['complemento']}" : $rotulos[$id];
     }
 
+    /** A coluna calculada fica fora do corpo: o CultBR aceita a linha sem ela. */
     private function comoLinhas(array $questao, array $linhas): array
     {
-        $tipos = array_column(FormularioTabela::daQuestao($questao)->colunas, 'tipo', 'id');
+        $colunas = FormularioTabela::daQuestao($questao)->colunas;
+        $tipos = array_column($colunas, 'tipo', 'id');
+        $calculadas = array_column(array_filter($colunas, fn(array $coluna) => $coluna['formula'] !== null), 'id');
 
-        return array_map(fn(array $linha) => array_combine(
-            array_keys($linha),
-            array_map(
-                fn(string $coluna, mixed $celula) => $this->isCelulaNumerica($tipos[$coluna] ?? '', $celula) ? $this->comoNumero($celula) : $celula,
+        return array_map(function (array $linha) use ($tipos, $calculadas) {
+            $linha = array_diff_key($linha, array_flip($calculadas));
+
+            return array_combine(
                 array_keys($linha),
-                $linha,
-            ),
-        ), $linhas);
+                array_map(
+                    fn(string $coluna, mixed $celula) => $this->isCelulaNumerica($tipos[$coluna] ?? '', $celula) ? $this->comoNumero($celula) : $celula,
+                    array_keys($linha),
+                    $linha,
+                ),
+            );
+        }, $linhas);
     }
 
     private function isCelulaNumerica(string $tipo, mixed $celula): bool
