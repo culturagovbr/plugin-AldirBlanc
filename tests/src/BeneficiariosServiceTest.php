@@ -88,6 +88,29 @@ class BeneficiariosServiceTest extends TestCase
         $this->assertSame('11222333000181', $this->celula($linhas[(string) $pessoaJuridica->number], 'cnpj'));
     }
 
+    public function testNomeERazaoSocialSaemCadaUmDoSeuCampo(): void
+    {
+        [$raiz, $fase] = $this->editalComCategorias();
+        $nome = $this->campoDaFicha($raiz, 'Nome completo');
+        $razaoSocial = $this->campoDaFicha($raiz, 'Razão social');
+        $this->mapeia($raiz, ['nome_contemplado' => ['Pessoa Física' => "campo:{$nome->id}", 'Pessoa Jurídica' => "campo:{$razaoSocial->id}"]]);
+
+        $pessoaFisica = $this->contemplada($raiz, $fase, [], 'Pessoa Física');
+        $pessoaJuridica = $this->contemplada($raiz, $fase, [], 'Pessoa Jurídica');
+        $coletivo = $this->contemplada($raiz, $fase, [], 'Coletivo');
+        foreach ([$pessoaFisica, $pessoaJuridica, $coletivo] as $contemplada) {
+            $this->respondeFicha($raiz, (string) $contemplada->number, $nome, 'Maria da Silva');
+            $this->respondeFicha($raiz, (string) $contemplada->number, $razaoSocial, 'Associação Cultural Ltda');
+        }
+
+        $linhas = array_column($this->service('modelo-pontos-de-cultura-edital-54042')->pagina($raiz, 0, 20)['linhas'], null, 'number');
+
+        $this->assertSame('Maria da Silva', $this->celula($linhas[(string) $pessoaFisica->number], 'nome_contemplado'));
+        $this->assertSame('Associação Cultural Ltda', $this->celula($linhas[(string) $pessoaJuridica->number], 'nome_contemplado'));
+        $this->assertNull($this->celula($linhas[(string) $coletivo->number], 'nome_contemplado'));
+        $this->assertArrayHasKey('nome_contemplado', $linhas[(string) $coletivo->number]['pendencias'], 'tipo sem fonte segue pendente');
+    }
+
     public function testTipoDeProponenteEFaixaServemDeFonte(): void
     {
         [$raiz, $fase] = $this->editalComCategorias();

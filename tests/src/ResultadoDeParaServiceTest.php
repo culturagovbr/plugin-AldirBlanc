@@ -199,6 +199,50 @@ class ResultadoDeParaServiceTest extends TestCase
         $this->assertSame(['cnpj.Pessoa Jurídica' => $motivo, 'cpf.Pessoa Física' => $motivo, 'cpf.MEI' => $motivo], $gravado['recusas']);
     }
 
+    public function testNomeGuardaUmCampoDeTextoPorTipoDeProponente(): void
+    {
+        $edital = $this->novoEdital();
+        $nomeCompleto = $this->addCampo($edital, 'Nome completo', 'agent-owner-field', 1, ['entityField' => 'nomeCompleto']);
+        $razaoSocial = $this->addCampo($edital, 'Razão social', 'text', 2);
+        $selecao = $this->addCampo($edital, 'Segmento', 'select', 3);
+        $cnpj = $this->addCampo($edital, 'CNPJ', 'cnpj', 4);
+
+        $gravado = $this->service()->salvar($edital, $this->planilha('modelo-premio-cultura-viva'), [
+            'nome_contemplado' => ['Pessoa Física' => "campo:{$nomeCompleto}", 'Pessoa Jurídica' => "campo:{$razaoSocial}", 'MEI' => "campo:{$selecao}", 'Coletivo' => "campo:{$cnpj}"],
+        ]);
+
+        $this->assertSame(['nome_contemplado' => ['Pessoa Física' => "campo:{$nomeCompleto}", 'Pessoa Jurídica' => "campo:{$razaoSocial}"]], $gravado['fontes']);
+        $motivo = 'O nome vem de um campo de texto.';
+        $this->assertSame(['nome_contemplado.MEI' => $motivo, 'nome_contemplado.Coletivo' => $motivo], $gravado['recusas']);
+    }
+
+    public function testNomeNaoAceitaFonteUnica(): void
+    {
+        $edital = $this->novoEdital();
+        $nome = $this->addCampo($edital, 'Nome', 'text', 1);
+
+        $gravado = $this->service()->salvar($edital, $this->planilha('modelo-premio-cultura-viva'), ['nome_contemplado' => "campo:{$nome}"]);
+
+        $this->assertSame([], $gravado['fontes'], 'o nome é por tipo de proponente, como o documento');
+    }
+
+    #[DataProvider('colunasPorTipoDeProponente')]
+    public function testSoDocumentoENomeTemFontePorTipoDeProponente(array $coluna, bool $esperado): void
+    {
+        $this->assertSame($esperado, ResultadoDeParaService::isPorTipoDeProponente($coluna));
+    }
+
+    public static function colunasPorTipoDeProponente(): array
+    {
+        return [
+            'cpf' => [['coluna' => 'cpf', 'tipo' => 'cpf'], true],
+            'cnpj' => [['coluna' => 'cnpj', 'tipo' => 'cnpj'], true],
+            'nome' => [['coluna' => 'nome_contemplado', 'tipo' => 'texto'], true],
+            'texto comum' => [['coluna' => 'municipio', 'tipo' => 'texto'], false],
+            'lista' => [['coluna' => 'cota', 'tipo' => 'lista'], false],
+        ];
+    }
+
     public function testCampoRecusadoMantemOQueEstavaGravado(): void
     {
         $edital = $this->novoEdital();

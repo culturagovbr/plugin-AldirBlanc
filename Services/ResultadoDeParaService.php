@@ -35,6 +35,10 @@ class ResultadoDeParaService
     /** O dado que cada documento aceita. */
     private const TIPOS_DO_DOCUMENTO = ['cpf' => ['cpf', 'text'], 'cnpj' => ['cnpj', 'text']];
 
+    /** Reconhecida pela chave: toda coluna de texto teria uma fonte por tipo se fosse pelo tipo. */
+    private const COLUNA_DO_NOME = 'nome_contemplado';
+    private const TIPOS_DO_NOME = ['text'];
+
     /** Os campos da ficha de todas as fases do edital, que alimentam os seletores do de/para. */
     public function camposDaFicha(Opportunity $raiz): array
     {
@@ -95,10 +99,15 @@ class ResultadoDeParaService
         ];
     }
 
-    /** Documento tem um campo por tipo de proponente: quem responde o CPF não é quem responde o CNPJ. */
+    /** Documento e nome têm um campo por tipo de proponente: o nome de pessoa física não é a razão social. */
     public static function isPorTipoDeProponente(array $coluna): bool
     {
-        return in_array($coluna['tipo'], ['cpf', 'cnpj'], true);
+        return in_array($coluna['tipo'], ['cpf', 'cnpj'], true) || self::isColunaDoNome($coluna);
+    }
+
+    private static function isColunaDoNome(array $coluna): bool
+    {
+        return $coluna['coluna'] === self::COLUNA_DO_NOME;
     }
 
     /**
@@ -193,12 +202,14 @@ class ResultadoDeParaService
     }
 
     /**
-     * O campo que não serve ao documento é recusado, e o tipo de proponente segue com o que já estava gravado.
+     * O campo que não serve ao documento ou ao nome é recusado, e o tipo de proponente segue com o que já estava gravado.
      * @return array{0: array<string, string>, 1: array<string, string>}
      */
     private function semCampoQueNaoServe(array $coluna, array $porTipo, array $tipoDoDado, array $anterior): array
     {
-        $aceitos = self::TIPOS_DO_DOCUMENTO[$coluna['tipo']] ?? [];
+        $isNome = self::isColunaDoNome($coluna);
+        $aceitos = $isNome ? self::TIPOS_DO_NOME : self::TIPOS_DO_DOCUMENTO[$coluna['tipo']] ?? [];
+        $motivo = $isNome ? i::__('O nome vem de um campo de texto.') : i::__('O tipo deste campo não serve a este documento.');
         $recusas = [];
 
         foreach ($porTipo as $tipo => $fonte) {
@@ -208,7 +219,7 @@ class ResultadoDeParaService
                 continue;
             }
 
-            $recusas["{$coluna['coluna']}.{$tipo}"] = i::__('O tipo deste campo não serve a este documento.');
+            $recusas["{$coluna['coluna']}.{$tipo}"] = $motivo;
 
             if (isset($anterior[$tipo])) {
                 $porTipo[$tipo] = $anterior[$tipo];

@@ -198,7 +198,7 @@ class BeneficiariosService
         return $campos;
     }
 
-    /** O valor da fonte para esta contemplada; fonte por tipo de proponente é de documento. */
+    /** O valor da fonte para esta contemplada; a fonte por tipo de proponente é de documento ou do nome. */
     private function valorDaFonte(string|array $fonte, Registration $contemplada, array $inscricoesPorFase, array $campos, FaixasDoEdital $faixas): mixed
     {
         if (is_array($fonte)) {
