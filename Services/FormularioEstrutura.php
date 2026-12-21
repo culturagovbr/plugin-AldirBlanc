@@ -11,6 +11,14 @@ final class FormularioEstrutura
 
     private const NOME_DA_PLANILHA = 'Planilha de resultados';
 
+    private const TAGS_DISPENSADAS = [
+        'planilha_pdf_de_comissao_avaliadora',
+        'upload_comissao_avaliadora_2_1',
+        'upload_comissao_avaliadora_2_2',
+        'upload_comissao_avaliadora_2_3',
+        'upload_comissao_avaliadora_2_4',
+    ];
+
     /** @var array<int, array> por id_questao, na ordem do formulário */
     private array $questoes = [];
 
@@ -70,6 +78,18 @@ final class FormularioEstrutura
     public static function isDocumento(array $questao): bool
     {
         return in_array($questao['tipo_questao'] ?? '', self::TIPOS_DE_ANEXO, true) && !self::isPlanilha($questao);
+    }
+
+    /** Questão que o contrato com o CultBR dispensa, mesmo publicada como obrigatória. */
+    public static function isDispensada(array $questao): bool
+    {
+        return in_array($questao['tag'] ?? null, self::TAGS_DISPENSADAS, true);
+    }
+
+    /** Questão que o gestor precisa responder para o envio sair. */
+    public static function isRequerida(array $questao): bool
+    {
+        return !empty($questao['requerida']) && !self::isDispensada($questao);
     }
 
     /** @return list<array> opções da questão; nem toda `opcao` é lista de itens */

@@ -101,7 +101,7 @@ final class FormularioRespostasValidator
     /** @return list<int> documentos que o gestor é obrigado a anexar */
     public function documentosRequeridos(array $respostas): array
     {
-        return array_keys(array_filter($this->documentosVisiveis($respostas), fn(array $questao) => !empty($questao['requerida'])));
+        return array_keys(array_filter($this->documentosVisiveis($respostas), FormularioEstrutura::isRequerida(...)));
     }
 
     /** @return array<int, array> documentos que o gestor pode anexar, por id_questao */
@@ -137,7 +137,7 @@ final class FormularioRespostasValidator
 
     private function pendencia(array $questao, mixed $valor): ?string
     {
-        $isRequerida = !empty($questao['requerida']);
+        $isRequerida = FormularioEstrutura::isRequerida($questao);
 
         if (FormularioEstrutura::isDocumento($questao)) {
             return $isRequerida && $this->isVazio($valor) ? 'anexe o documento' : null;

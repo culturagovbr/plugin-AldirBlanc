@@ -492,6 +492,19 @@ class FormularioRespostasValidatorTest extends TestCase
         $this->assertSame([], $validator->pendencias([10 => 5, 21 => ['ata.pdf']]));
     }
 
+    public function testComprovanteDispensadoNaoEPendenciaNemDocumentoRequerido(): void
+    {
+        $config = ['minRows' => 1, 'columns' => [['key' => 'a', 'label' => 'A', 'type' => 'text']]];
+        $validator = $this->validator([
+            $this->questao(['id_questao' => 30, 'tipo_questao' => 'anexo', 'tag' => 'upload_comissao_avaliadora_2_1', 'nome' => 'Comprovante da comissão']),
+            $this->questao(['id_questao' => 31, 'tipo_questao' => 'anexo', 'tag' => 'upload_comissao_avaliadora_2_5', 'nome' => 'Comprovante da comissão']),
+            $this->questao(['id_questao' => 32, 'tipo_questao' => 'Tabela Dinâmica', 'tag' => 'tabela_comissao_avaliadora_2_1', 'config' => $config]),
+        ]);
+
+        $this->assertEquals([31 => 'anexe o documento', 32 => 'resposta obrigatória'], $validator->pendencias([]));
+        $this->assertSame([31], $validator->documentosRequeridos([]));
+    }
+
     public function testPendenciasCobramOMinimoDeLinhasDaTabela(): void
     {
         $config = ['minRows' => 2, 'columns' => [['key' => 'a', 'label' => 'A', 'type' => 'number']]];

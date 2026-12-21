@@ -1028,6 +1028,44 @@ class ControllerResultadoFormularioTest extends TestCase
         ];
     }
 
+    #[DataProvider('documentosAlemDaComissao')]
+    public function testComprovanteDispensadoNaoTornaOEditalDependenteDoCultBr(array $outros, bool $isDependente): void
+    {
+        $estrutura = $this->comRequerida($this->respostaDaConecta('estrutura-tipo-12-versao-678'), 2986);
+        array_push($estrutura['secoes'][0]['etapas'][0]['questoes'], ...$outros);
+
+        $this->comEstrutura($estrutura, function () use ($isDependente) {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => ['possui_planilha' => true];
+
+            $payload = $this->getFormulario($this->cenarioIntegrado());
+
+            $this->assertSame($isDependente, str_contains(implode(' ', array_column($payload['bloqueios'], 'motivo')), 'planilha e documentos'));
+        });
+    }
+
+    private function comRequerida(array $estrutura, int $idQuestao): array
+    {
+        foreach ($estrutura['secoes'] as $s => $secao) {
+            foreach ($secao['etapas'] as $e => $etapa) {
+                foreach ($etapa['questoes'] as $q => $questao) {
+                    if ((int) $questao['id_questao'] === $idQuestao) {
+                        $estrutura['secoes'][$s]['etapas'][$e]['questoes'][$q]['requerida'] = true;
+                    }
+                }
+            }
+        }
+
+        return $estrutura;
+    }
+
+    public static function documentosAlemDaComissao(): array
+    {
+        return [
+            'só a comissão' => [[], false],
+            'outro documento obrigatório' => [[['id_questao' => 71, 'nome' => 'Documento', 'tipo_questao' => 'anexo', 'tag' => 'x', 'requerida' => true]], true],
+        ];
+    }
+
     public function testDocumentoInvisivelNaoTornaOEditalDependenteDoCultBr(): void
     {
         $regra = ['tipo' => 'visibilidade', 'efeito' => ['mostrar' => true], 'quando' => ['operador' => 'eq', 'valor' => true, 'fonteIdQuestaoEtapa' => 900]];

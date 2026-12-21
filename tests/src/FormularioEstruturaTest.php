@@ -97,6 +97,36 @@ class FormularioEstruturaTest extends TestCase
         $this->assertTrue(FormularioEstrutura::isDocumento($questao));
     }
 
+    #[DataProvider('tagsDaComissao')]
+    public function testComprovanteDaComissaoSoEDispensadoPelasTagsDoContrato(string $tag, bool $isDispensada): void
+    {
+        $questao = ['tipo_questao' => 'anexo', 'tag' => $tag, 'nome' => 'Comprovante', 'requerida' => true];
+
+        $this->assertSame($isDispensada, FormularioEstrutura::isDispensada($questao));
+        $this->assertSame(!$isDispensada, FormularioEstrutura::isRequerida($questao));
+    }
+
+    public static function tagsDaComissao(): array
+    {
+        return [
+            'planilha da comissão' => ['planilha_pdf_de_comissao_avaliadora', true],
+            '2.1' => ['upload_comissao_avaliadora_2_1', true],
+            '2.2' => ['upload_comissao_avaliadora_2_2', true],
+            '2.3' => ['upload_comissao_avaliadora_2_3', true],
+            '2.4' => ['upload_comissao_avaliadora_2_4', true],
+            '1.5' => ['upload_comissao_avaliadora', false],
+            '1.7' => ['upload_comissao_avaliadora_1_7', false],
+            '2.5' => ['upload_comissao_avaliadora_2_5', false],
+            'tabela da comissão' => ['tabela_comissao_avaliadora_2_3', false],
+        ];
+    }
+
+    public function testOpcionalSegueOpcional(): void
+    {
+        $this->assertFalse(FormularioEstrutura::isRequerida(['tag' => 'outros', 'requerida' => false]));
+        $this->assertFalse(FormularioEstrutura::isRequerida(['tag' => 'outros']));
+    }
+
     public function testItensSaoSoOsDeOpcaoEmLista(): void
     {
         $estrutura = new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-1'));
