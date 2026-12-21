@@ -8,6 +8,7 @@ use AldirBlanc\Services\FormularioEstrutura;
 use AldirBlanc\Services\FormularioRegras;
 use AldirBlanc\Services\FormularioResultadoService;
 use MapasCulturais\Entities\Opportunity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Abstract\TestCase;
 use Tests\AldirBlanc\Doubles\FakeIntegrationProvider;
 use Tests\AldirBlanc\Doubles\InMemoryProvider;
@@ -395,6 +396,7 @@ class FormularioResultadoServiceTest extends TestCase
             $estado = $servico->formStateForOpportunity($edital);
 
             $this->assertSame([
+                2238 => 'Termo de Compromisso Cultural (TCC) para projetos de Pontos de Cultura',
                 2239 => $edital->name,
                 2240 => str_repeat('a', 600),
             ], (array) $estado['espelhos']);
@@ -412,6 +414,38 @@ class FormularioResultadoServiceTest extends TestCase
             $espelhos = $servico->espelhos($edital, $servico->formStructureForOpportunity((int) $edital->id));
 
             $this->assertSame('Resumo do edital', $espelhos[2240]);
+            $this->assertArrayNotHasKey(2238, $espelhos, 'sem tipo de edital, o espelho mantém o texto');
+        });
+    }
+
+    public static function equivalencias(): array
+    {
+        return [
+            '1.1 premiação cultura viva' => [1, 'estrutura-tipo-1-versao-666', 2186, 'Premiação Cultura Viva', 'fe_premio'],
+            '1.1 bolsa cultura viva' => [1, 'estrutura-tipo-1-versao-666', 2186, 'Bolsa Cultura Viva', 'fe_bolsa'],
+            '1.1 execução cultural' => [1, 'estrutura-tipo-1-versao-666', 2186, 'Execução cultural', 'fe_tec'],
+            '1.1 outros' => [1, 'estrutura-tipo-1-versao-666', 2186, 'Outros', 'fe_outros'],
+            '1.1 tcc pontos sem opção' => [1, 'estrutura-tipo-1-versao-666', 2186, 'TCC Pontos de Cultura', null],
+            '1.1 subsídio sem opção' => [1, 'estrutura-tipo-1-versao-666', 2186, 'Subsídio a espaços culturais', null],
+            '2.1 tcc pontos' => [12, 'estrutura-tipo-12-versao-678', 2238, 'TCC Pontos de Cultura', 'fe_tcc_pontos'],
+            '2.1 execução sem opção' => [12, 'estrutura-tipo-12-versao-678', 2238, 'Execução cultural', null],
+            '2.3 premiação cultura viva' => [14, 'estrutura-tipo-14-versao-680', 2250, 'Premiação Cultura Viva', 'fe_premio_cv'],
+            '2.3 premiação cultural' => [14, 'estrutura-tipo-14-versao-680', 2250, 'Premiação cultural', 'fe_premio_cv'],
+            'demais ações, execução declarada' => [5, 'estrutura-tipo-5-versao-657', 2212, 'Execução cultural', 'fe_tec'],
+            'demais ações, bolsa não declarada' => [5, 'estrutura-tipo-5-versao-657', 2212, 'Bolsa cultural', null],
+            'demais ações, premiação sem equivalência' => [5, 'estrutura-tipo-5-versao-657', 2212, 'Premiação cultural', null],
+        ];
+    }
+
+    #[DataProvider('equivalencias')]
+    public function testFormaDeExecucaoSegueAOpcaoDaAcao(int $tipoAcao, string $estrutura, int $questao, string $tipoDeEdital, ?string $opcao): void
+    {
+        $edital = $this->editalComTipo($tipoDeEdital);
+
+        $this->comFormulario($tipoAcao, $estrutura, function (FormularioResultadoService $servico, array $formulario) use ($edital, $questao, $opcao) {
+            $rotulos = array_column(FormularioEstrutura::itens((new FormularioEstrutura($formulario))->questoes()[$questao]), 'label', 'id');
+
+            $this->assertSame($opcao === null ? null : $rotulos[$opcao], $servico->espelhos($edital, $formulario)[$questao] ?? null);
         });
     }
 
@@ -429,7 +463,8 @@ class FormularioResultadoServiceTest extends TestCase
             );
             $impedimentos = fn(Opportunity $edital) => array_intersect_key($servico->formStateForOpportunity($edital), ['pendencias' => true, 'bloqueios' => true]);
 
-            $this->assertArrayNotHasKey(2187, $servico->respostasVigentes($comTipo, $formulario));
+            $this->assertSame('Prêmio (Lei nº 14.903/2024)', $servico->espelhos($comTipo, $formulario)[2186]);
+            $this->assertArrayNotHasKey(2186, $servico->respostasVigentes($comTipo, $formulario));
             $this->assertSame($visiveis($semTipo), $visiveis($comTipo));
             $this->assertSame($impedimentos($semTipo), $impedimentos($comTipo));
             $this->assertSame($servico->conteudoParaEnvio($semTipo)['respostas'], $servico->conteudoParaEnvio($comTipo)['respostas']);

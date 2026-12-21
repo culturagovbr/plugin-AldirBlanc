@@ -40,7 +40,26 @@ class FormularioResultadoService
 
     private const ESPELHO_NUMERO_E_TITULO = '_espelho_numero_titulo';
     private const ESPELHO_DETALHAMENTO = '_espelho_detalhamento_objeto';
+    private const ESPELHO_FORMA_DE_EXECUCAO = '_espelho_forma_execucao';
     private const LIMITE_DO_DETALHAMENTO = 600;
+
+    private const FORMAS_DE_EXECUCAO = ['Execução cultural' => 'fe_tec', 'Bolsa cultural' => 'fe_bolsa', 'Outros' => 'fe_outros'];
+
+    /** Por tipo de ação do PAR: 1 é a 1.1; 12 a 15, da 2.1 à 2.4. */
+    private const FORMAS_DE_EXECUCAO_POR_ACAO = [
+        1 => [
+            'Execução cultural' => 'fe_tec',
+            'Premiação cultural' => 'fe_premio',
+            'Premiação Cultura Viva' => 'fe_premio',
+            'Bolsa cultural' => 'fe_bolsa',
+            'Bolsa Cultura Viva' => 'fe_bolsa',
+            'Outros' => 'fe_outros',
+        ],
+        12 => ['TCC Pontos de Cultura' => 'fe_tcc_pontos'],
+        13 => ['TCC Pontões de Cultura' => 'fe_tcc_pontoes'],
+        14 => ['Premiação Cultura Viva' => 'fe_premio_cv', 'Premiação cultural' => 'fe_premio_cv'],
+        15 => ['Bolsa Cultura Viva' => 'fe_bolsa_cv', 'Bolsa cultural' => 'fe_bolsa_cv'],
+    ];
 
     private const CACHE_ESTRUTURA = 'aldirblanc:cultbr:formulario_resultado:tipo_acao:';
     private const CACHE_TIPO_ACAO = 'aldirblanc:cultbr:par_tipo_acao:oportunidade:';
@@ -302,6 +321,7 @@ class FormularioResultadoService
         return match (true) {
             str_contains($tag, self::ESPELHO_NUMERO_E_TITULO) => $this->textoOuNulo($raiz->name),
             str_contains($tag, self::ESPELHO_DETALHAMENTO) => $this->detalhamentoDoObjeto($raiz),
+            str_contains($tag, self::ESPELHO_FORMA_DE_EXECUCAO) => $this->formaDeExecucao($raiz, $questao),
             default => null,
         };
     }
@@ -312,6 +332,15 @@ class FormularioResultadoService
         $descricao = $this->textoOuNulo($raiz->longDescription) ?? $this->textoOuNulo($raiz->shortDescription);
 
         return $descricao === null ? null : mb_substr($descricao, 0, self::LIMITE_DO_DETALHAMENTO);
+    }
+
+    /** Rótulo da opção equivalente ao tipo de edital, só quando o formulário da ação a declara. */
+    private function formaDeExecucao(Opportunity $raiz, array $questao): ?string
+    {
+        $equivalencias = self::FORMAS_DE_EXECUCAO_POR_ACAO[$this->parTipoAcaoForOpportunity((int) $raiz->id)] ?? self::FORMAS_DE_EXECUCAO;
+        $opcao = $equivalencias[(string) $raiz->getMetadata('tipoDeEdital')] ?? null;
+
+        return array_column(FormularioEstrutura::itens($questao), 'label', 'id')[$opcao] ?? null;
     }
 
     private function textoOuNulo(?string $texto): ?string
