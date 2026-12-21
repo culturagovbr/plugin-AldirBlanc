@@ -273,11 +273,28 @@ final class FormularioRespostasValidator
 
             // Round-trip estrito: createFromFormat aceita 2026-02-30 rolando para março — format() desmascara.
             if ($data !== false && $data->format($formato) === $valor) {
-                return null;
+                return $this->confereLimitesDaData($questao['config'] ?? [], substr($valor, 0, 10));
             }
         }
 
         return FormularioVeredito::invalida('a data deve ser válida e estar no formato AAAA-MM-DD' . ($comHora ? ' ou AAAA-MM-DDTHH:MM' : ''));
+    }
+
+    private function confereLimitesDaData(array $config, string $dia): ?FormularioVeredito
+    {
+        $minima = $config['dataMinima'] ?? null;
+        $maxima = $config['dataMaxima'] ?? null;
+
+        return match (true) {
+            is_string($minima) && $dia < $minima => FormularioVeredito::invalida('a data deve ser a partir de ' . self::emDiaMesAno($minima)),
+            is_string($maxima) && $dia > $maxima => FormularioVeredito::invalida('a data deve ser até ' . self::emDiaMesAno($maxima)),
+            default => null,
+        };
+    }
+
+    private static function emDiaMesAno(string $data): string
+    {
+        return implode('/', array_reverse(explode('-', $data)));
     }
 
     private function confereTextoDaQuestao(array $questao, mixed $valor): ?FormularioVeredito

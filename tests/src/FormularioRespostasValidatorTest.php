@@ -420,6 +420,45 @@ class FormularioRespostasValidatorTest extends TestCase
         $this->assertArrayHasKey(10, $validator->validate([10 => '2026-12-31T25:00']));
     }
 
+    #[DataProvider('datasNosLimites')]
+    public function testDataForaDosLimitesPublicadosERecusada(string $data, array $esperado): void
+    {
+        $limites = [
+            'dataMinima' => '2024-01-01',
+            'dataMaxima' => '2030-12-31',
+            'regrasValidacao' => [['tipoRegra' => 'DATA_MINIMA', 'valor' => '2024-01-01'], ['tipoRegra' => 'DATA_MAXIMA', 'valor' => '2030-12-31']],
+        ];
+        $validator = $this->validator([$this->questao(['tipo_questao' => 'data', 'config' => $limites])]);
+
+        $this->assertSame($esperado, $validator->validate([10 => $data]));
+        $this->assertSame([], $validator->bloqueios([]));
+    }
+
+    public static function datasNosLimites(): array
+    {
+        return [
+            'no limite inferior' => ['2024-01-01', []],
+            'no limite superior' => ['2030-12-31', []],
+            'um dia antes' => ['2023-12-31', [10 => 'a data deve ser a partir de 01/01/2024']],
+            'um dia depois' => ['2031-01-01', [10 => 'a data deve ser até 31/12/2030']],
+        ];
+    }
+
+    public function testDataComHoraNoUltimoDiaDoLimiteEAceita(): void
+    {
+        $validator = $this->validator([$this->questao(['tipo_questao' => 'data', 'config' => ['comHora' => true, 'dataMaxima' => '2030-12-31']])]);
+
+        $this->assertSame([], $validator->validate([10 => '2030-12-31T23:59']));
+    }
+
+    public function testDataSemLimitesAceitaQualquerAno(): void
+    {
+        $validator = $this->validator([$this->questao(['tipo_questao' => 'data'])]);
+
+        $this->assertSame([], $validator->validate([10 => '1999-01-01']));
+        $this->assertSame([], $validator->validate([10 => '2099-12-31']));
+    }
+
     public function testLimitesDeTextoDaQuestaoValemOMaisRestrito(): void
     {
         $validator = $this->validator([$this->questao(['tipo_questao' => 'textarea', 'valor_minimo' => 2, 'valor_maximo' => 4.0, 'config' => ['limiteCaracteres' => 10]])]);
