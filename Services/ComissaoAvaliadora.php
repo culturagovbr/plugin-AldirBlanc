@@ -22,6 +22,7 @@ final class ComissaoAvaliadora
     /** @var array<int, list<array{nome: string, cpf: string, categoria: string}>> por raiz */
     private array $integrantesPorRaiz = [];
 
+    /** Se a questão é a tabela da comissão avaliadora, pela tag do contrato. */
     public static function isComissao(array $questao): bool
     {
         return in_array($questao['tipo_questao'] ?? null, self::TIPOS_DE_TABELA, true)

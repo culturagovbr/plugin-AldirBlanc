@@ -259,6 +259,7 @@ class ResultadoService
         return i::__('O último pedido de envio não saiu no prazo e foi cancelado. Nada foi enviado; peça o envio de novo.');
     }
 
+    /** Motivo da recusa do envio quando há contemplado com pendência na planilha. */
     public static function motivoPlanilhaPendente(): string
     {
         return i::__('Há contemplados com pendência na planilha. Resolva na lista de beneficiários e envie de novo.');
