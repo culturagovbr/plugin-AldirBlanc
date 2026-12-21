@@ -6,7 +6,7 @@ use MapasCulturais\App;
 use MapasCulturais\Entities\EvaluationMethodConfigurationAgentRelation;
 use MapasCulturais\Entities\Opportunity;
 
-/** Tabela da comissão avaliadora: o reflexo dos avaliadores configurados nas fases do edital. */
+/** Tabela da comissão avaliadora: o reflexo dos avaliadores configurados nas fases de seleção do edital. */
 final class ComissaoAvaliadora
 {
     private const TAG = 'comissao_avaliadora';
