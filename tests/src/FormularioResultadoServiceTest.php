@@ -4,7 +4,10 @@ namespace Tests\AldirBlanc;
 
 use AldirBlanc\Controller;
 use AldirBlanc\Exceptions\IntegrationError;
+use AldirBlanc\Services\FormularioEstrutura;
+use AldirBlanc\Services\FormularioRegras;
 use AldirBlanc\Services\FormularioResultadoService;
+use MapasCulturais\Entities\Opportunity;
 use Tests\Abstract\TestCase;
 use Tests\AldirBlanc\Doubles\FakeIntegrationProvider;
 use Tests\AldirBlanc\Doubles\InMemoryProvider;
@@ -362,6 +365,74 @@ class FormularioResultadoServiceTest extends TestCase
             $this->assertFalse($servico->formStateForOpportunity($edital)['planilha']['possui'], 'a tela segue com o guardado');
             $this->assertFalse($servico->isEnvioLiberado($edital));
             $this->assertCount(1, $servico->impedimentosDoEnvio($edital)['bloqueios']);
+        });
+    }
+
+    private function editalComTipo(?string $tipoDeEdital, string $descricao = 'Objeto do edital'): Opportunity
+    {
+        $edital = $this->createOpportunity($this->userDirector->createUser());
+        $edital->longDescription = $descricao;
+        $edital->tipoDeEdital = $tipoDeEdital;
+        $edital->save(true);
+
+        return $edital;
+    }
+
+    private function comFormulario(int $tipoAcao, string $estrutura, callable $exercicio): void
+    {
+        $this->comServico(0, function (FormularioResultadoService $servico) use ($tipoAcao, $estrutura, $exercicio) {
+            FakeIntegrationProvider::$aoBuscarTipoAcao = fn() => $tipoAcao;
+            FakeIntegrationProvider::$aoBuscarFormulario = fn() => $this->respostaDaConecta($estrutura);
+            $exercicio($servico, $this->respostaDaConecta($estrutura));
+        });
+    }
+
+    public function testEspelhosMostramODadoDoEditalForaDasRespostas(): void
+    {
+        $edital = $this->editalComTipo('TCC Pontos de Cultura', str_repeat('a', 700));
+
+        $this->comFormulario(12, 'estrutura-tipo-12-versao-678', function (FormularioResultadoService $servico) use ($edital) {
+            $estado = $servico->formStateForOpportunity($edital);
+
+            $this->assertSame([
+                2239 => $edital->name,
+                2240 => str_repeat('a', 600),
+            ], (array) $estado['espelhos']);
+            $this->assertSame([], array_intersect_key((array) $estado['respostas'] + (array) $estado['respostasAutomaticas'], (array) $estado['espelhos']));
+        });
+    }
+
+    public function testDetalhamentoCaiNaDescricaoCurta(): void
+    {
+        $edital = $this->editalComTipo(null, ' ');
+        $edital->shortDescription = 'Resumo do edital';
+        $edital->save(true);
+
+        $this->comFormulario(12, 'estrutura-tipo-12-versao-678', function (FormularioResultadoService $servico) use ($edital) {
+            $espelhos = $servico->espelhos($edital, $servico->formStructureForOpportunity((int) $edital->id));
+
+            $this->assertSame('Resumo do edital', $espelhos[2240]);
+        });
+    }
+
+    public function testEspelhoPreenchidoNaoMudaRegrasBloqueiosNemOCorpo(): void
+    {
+        $semTipo = $this->editalComTipo(null);
+        $comTipo = $this->editalComTipo('Premiação cultural');
+
+        $this->comFormulario(1, 'estrutura-tipo-1-versao-666', function (FormularioResultadoService $servico, array $formulario) use ($semTipo, $comTipo) {
+            $estrutura = new FormularioEstrutura($formulario);
+            $regras = new FormularioRegras($estrutura);
+            $visiveis = fn(Opportunity $edital) => array_map(
+                fn(int $id) => $regras->isVisivel($estrutura->questoes()[$id], $servico->respostasVigentes($edital, $formulario)),
+                [2077, 2966, 2967],
+            );
+            $impedimentos = fn(Opportunity $edital) => array_intersect_key($servico->formStateForOpportunity($edital), ['pendencias' => true, 'bloqueios' => true]);
+
+            $this->assertArrayNotHasKey(2187, $servico->respostasVigentes($comTipo, $formulario));
+            $this->assertSame($visiveis($semTipo), $visiveis($comTipo));
+            $this->assertSame($impedimentos($semTipo), $impedimentos($comTipo));
+            $this->assertSame($servico->conteudoParaEnvio($semTipo)['respostas'], $servico->conteudoParaEnvio($comTipo)['respostas']);
         });
     }
 

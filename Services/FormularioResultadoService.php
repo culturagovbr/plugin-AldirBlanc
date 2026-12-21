@@ -38,6 +38,10 @@ class FormularioResultadoService
     private const COLUNAS_DE_NOME = ['categoria', 'nome_categoria'];
     private const TAGS_DA_TABELA_DE_CATEGORIAS = ['dados_por_categoria', 'tabela_categorias'];
 
+    private const ESPELHO_NUMERO_E_TITULO = '_espelho_numero_titulo';
+    private const ESPELHO_DETALHAMENTO = '_espelho_detalhamento_objeto';
+    private const LIMITE_DO_DETALHAMENTO = 600;
+
     private const CACHE_ESTRUTURA = 'aldirblanc:cultbr:formulario_resultado:tipo_acao:';
     private const CACHE_TIPO_ACAO = 'aldirblanc:cultbr:par_tipo_acao:oportunidade:';
     private const CACHE_PERMITE_RESULTADO = 'aldirblanc:cultbr:permite_resultado:edital:';
@@ -211,6 +215,7 @@ class FormularioResultadoService
             'respostasAutomaticas' => (object) $automaticas,
             'questoesSemFonte' => $this->questoesSemFonte($raiz, $estrutura, $automaticas),
             'dispensadas' => (new FormularioEstrutura($estrutura))->dispensadas(),
+            'espelhos' => (object) $this->espelhos($raiz, $estrutura),
             ...$impedimentos,
             'planilha' => $planilha === null ? null : array_diff_key($planilha, ['colunas' => true]),
             'ultimoEnvio' => (new ResultadoService())->ultimoEnvio((int) $raiz->id),
@@ -269,6 +274,51 @@ class FormularioResultadoService
         }
 
         return $semFonte;
+    }
+
+    /**
+     * Dado do edital no Mapas para as questões espelho. Só exibição: fica fora das respostas, das regras e do envio.
+     * @return array<int, string> por id_questao
+     */
+    public function espelhos(Opportunity $raiz, ?array $estrutura): array
+    {
+        $espelhos = [];
+
+        foreach ((new FormularioEstrutura($estrutura))->questoes() as $id => $questao) {
+            $valor = $this->valorDoEspelho($raiz, $questao);
+
+            if ($valor !== null) {
+                $espelhos[$id] = $valor;
+            }
+        }
+
+        return $espelhos;
+    }
+
+    private function valorDoEspelho(Opportunity $raiz, array $questao): ?string
+    {
+        $tag = (string) ($questao['tag'] ?? '');
+
+        return match (true) {
+            str_contains($tag, self::ESPELHO_NUMERO_E_TITULO) => $this->textoOuNulo($raiz->name),
+            str_contains($tag, self::ESPELHO_DETALHAMENTO) => $this->detalhamentoDoObjeto($raiz),
+            default => null,
+        };
+    }
+
+    /** O mesmo recorte da sincronização do edital. */
+    private function detalhamentoDoObjeto(Opportunity $raiz): ?string
+    {
+        $descricao = $this->textoOuNulo($raiz->longDescription) ?? $this->textoOuNulo($raiz->shortDescription);
+
+        return $descricao === null ? null : mb_substr($descricao, 0, self::LIMITE_DO_DETALHAMENTO);
+    }
+
+    private function textoOuNulo(?string $texto): ?string
+    {
+        $texto = trim((string) $texto);
+
+        return $texto === '' ? null : $texto;
     }
 
     private function isTagAutomatica(string $tag): bool
