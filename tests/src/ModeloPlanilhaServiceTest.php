@@ -65,6 +65,44 @@ class ModeloPlanilhaServiceTest extends TestCase
         });
     }
 
+    #[DataProvider('modelosDaAcaoUmPontoUm')]
+    public function testAcaoUmPontoUmLeOModeloDaFormaDeExecucao(string $fixture, string $modelo, string $colunaDoValor): void
+    {
+        $this->comServico(0, function (ModeloPlanilhaService $servico, int $edital) use ($fixture, $modelo, $colunaDoValor) {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta($fixture);
+
+            $lido = $servico->doEdital($edital);
+            $colunas = array_column($lido['colunas'], 'coluna');
+
+            $this->assertTrue($lido['possui']);
+            $this->assertSame($modelo, $lido['modelo']);
+            $this->assertSame(['tipo_agente', 'cnpj', 'cpf', 'nome_contemplado'], array_slice($colunas, 0, 4));
+            $this->assertContains($colunaDoValor, $colunas);
+        });
+    }
+
+    public static function modelosDaAcaoUmPontoUm(): array
+    {
+        return [
+            'execução cultural' => ['modelo-fomento-cultural-tec-edital-54053', 'fomento_cultural_tec', 'valor_proposta'],
+            'bolsa cultural' => ['modelo-fomento-cultural-bolsa-edital-53790', 'fomento_cultural_bolsa', 'valor_total_bolsa'],
+            'premiação cultural' => ['modelo-fomento-cultural-premiacao-edital-52504', 'fomento_cultural_premiacao', 'valor_premio'],
+        ];
+    }
+
+    public function testSubsidioNaAcaoUmPontoUmVoltaSemPlanilhaComOMotivo(): void
+    {
+        $this->comServico(0, function (ModeloPlanilhaService $servico, int $edital) {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-subsidio-na-acao-1-1-sem-planilha-edital-25444');
+
+            $lido = $servico->doEdital($edital);
+
+            $this->assertFalse($lido['possui']);
+            $this->assertSame([], $lido['colunas']);
+            $this->assertSame('Forma de execução sem modelo de planilha na ação 1.1: Subsídio a espaços culturais', $lido['motivo']);
+        });
+    }
+
     public function testComCacheDesligadoCadaLeituraBusca(): void
     {
         $this->comServico(0, function (ModeloPlanilhaService $servico, int $edital) {
