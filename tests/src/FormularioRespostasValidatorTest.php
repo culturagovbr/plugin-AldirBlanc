@@ -243,15 +243,14 @@ class FormularioRespostasValidatorTest extends TestCase
 
     public static function estruturasPublicadas(): array
     {
-        $tipos = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 20];
-        $de21deDezembro = [1 => 666, 2 => 663, 12 => 664, 13 => 667, 14 => 639, 15 => 665];
+        $versoes = [1 => 685, 2 => 676, 3 => 672, 4 => 674, 6 => 675, 8 => 673, 9 => 682, 10 => 683, 12 => 678, 13 => 679, 14 => 680, 15 => 681, 16 => 580, 17 => 677, 20 => 624];
 
-        return array_combine(
-            array_map(fn(int $tipo) => "tipo {$tipo}", $tipos),
-            array_map(fn(int $tipo) => [
-                isset($de21deDezembro[$tipo]) ? "estrutura-tipo-{$tipo}-versao-{$de21deDezembro[$tipo]}" : "estrutura-tipo-{$tipo}",
-            ], $tipos),
+        $publicadas = array_combine(
+            array_map(fn(int $tipo) => "tipo {$tipo}", array_keys($versoes)),
+            array_map(fn(int $tipo, int $versao) => ["estrutura-tipo-{$tipo}-versao-{$versao}"], array_keys($versoes), $versoes),
         );
+
+        return $publicadas + ['tipo 5' => ['estrutura-tipo-5']];
     }
 
     /** @return list<string> */
