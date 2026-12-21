@@ -127,6 +127,13 @@ class FormularioEstruturaTest extends TestCase
         $this->assertFalse(FormularioEstrutura::isRequerida(['tag' => 'outros']));
     }
 
+    public function testDispensadasSaoAsQuestoesComATagDoContrato(): void
+    {
+        $this->assertSame([2078], (new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-1-versao-296')))->dispensadas());
+        $this->assertSame([2986], (new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-12-versao-678')))->dispensadas());
+        $this->assertSame([], (new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-16-versao-580')))->dispensadas());
+    }
+
     public function testItensSaoSoOsDeOpcaoEmLista(): void
     {
         $estrutura = new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-1'));

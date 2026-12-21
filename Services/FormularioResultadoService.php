@@ -210,6 +210,7 @@ class FormularioResultadoService
             'anexos' => (object) ($anexos?->paraATela() ?? []),
             'respostasAutomaticas' => (object) $automaticas,
             'questoesSemFonte' => $this->questoesSemFonte($raiz, $estrutura, $automaticas),
+            'dispensadas' => (new FormularioEstrutura($estrutura))->dispensadas(),
             ...$impedimentos,
             'planilha' => $planilha === null ? null : array_diff_key($planilha, ['colunas' => true]),
             'ultimoEnvio' => (new ResultadoService())->ultimoEnvio((int) $raiz->id),

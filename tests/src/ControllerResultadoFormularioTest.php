@@ -1039,6 +1039,7 @@ class ControllerResultadoFormularioTest extends TestCase
 
             $payload = $this->getFormulario($this->cenarioIntegrado());
 
+            $this->assertSame([2986], $payload['dispensadas']);
             $this->assertSame($isDependente, str_contains(implode(' ', array_column($payload['bloqueios'], 'motivo')), 'planilha e documentos'));
         });
     }

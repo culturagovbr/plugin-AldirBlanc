@@ -92,6 +92,12 @@ final class FormularioEstrutura
         return !empty($questao['requerida']) && !self::isDispensada($questao);
     }
 
+    /** @return list<int> id_questao das questões dispensadas */
+    public function dispensadas(): array
+    {
+        return array_keys(array_filter($this->questoes, self::isDispensada(...)));
+    }
+
     /** @return list<array> opções da questão; nem toda `opcao` é lista de itens */
     public static function itens(array $questao): array
     {
