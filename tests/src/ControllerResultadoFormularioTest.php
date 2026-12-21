@@ -432,6 +432,28 @@ class ControllerResultadoFormularioTest extends TestCase
         });
     }
 
+    #[DataProvider('formasDaComissao')]
+    public function testGravarEEnviarRefazemAComissaoSoComOVinculo(array $comissao, array $colunas): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao($comissao), function () use ($colunas) {
+            [$owner, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $this->postRespostas($raiz, [70 => [
+                $this->linhaDaComissao($colunas, 'Nome trocado', '111.444.777-35', 'servidor público', 'Outra comissão'),
+                $this->linhaDaComissao($colunas, 'Digitado à mão', '390.533.447-05', 'voluntário', 'Sociedade civil'),
+            ]]);
+
+            $esperada = [$this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', 'servidor público', 'Sociedade civil')];
+            $this->assertSame($esperada, $this->respostasGravadas($raiz)['70']);
+            $enviada = array_column((new FormularioResultadoService())->conteudoParaEnvio($raiz)['respostas'], 'resposta', 'id_par_questao')[170]['resposta'];
+            $this->assertCount(1, $enviada, 'integrante fora da configuração não chega ao CultBR');
+            $this->assertSame('111.444.777-35', $enviada[0][$colunas[1]]);
+        });
+    }
+
     public function testCpfAntigoSemMascaraSaiFormatado(): void
     {
         $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
@@ -445,6 +467,62 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->login($owner);
 
             $this->assertSame('111.444.777-35', $this->getFormulario($raiz)['respostas']['70'][0]['cpf']);
+        });
+    }
+
+    public function testEnvioDescartaALinhaGravadaQueSaiuDaConfiguracao(): void
+    {
+        [$comissao, $colunas] = self::formasDaComissao()['2.1, tabela'];
+
+        $this->comEstrutura($this->estruturaDaComissao($comissao), function () use ($colunas) {
+            [, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->gravaRespostasNaVersao($raiz, 1, [70 => [
+                $this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', 'contratado', 'Sociedade civil'),
+                $this->linhaDaComissao($colunas, 'Removido da comissão', '390.533.447-05', 'voluntário', 'Sociedade civil'),
+            ]]);
+            $this->app->em->clear();
+
+            $enviadas = array_column((new FormularioResultadoService())->conteudoParaEnvio($this->app->repo('Opportunity')->find($raiz->id))['respostas'], 'resposta', 'id_par_questao');
+
+            $this->assertSame([$this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', 'contratado', 'Sociedade civil')], $enviadas[170]['resposta']);
+        });
+    }
+
+    public function testVinculoGravadoFicaComOMesmoCpfQuandoAComissaoMuda(): void
+    {
+        [$comissao, $colunas] = self::formasDaComissao()['2.1, tabela'];
+
+        $this->comEstrutura($this->estruturaDaComissao($comissao), function () use ($colunas) {
+            [$owner, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->app->em->clear();
+            $this->login($owner);
+            $this->postRespostas($raiz, [70 => [$this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', 'contratado', 'Sociedade civil')]]);
+
+            $this->avaliadorNoEdital($this->app->repo('Opportunity')->find($raiz->id), 'Sociedade civil', 'Fernanda Lima', '52998224725');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $this->assertSame([
+                $this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', 'contratado', 'Sociedade civil'),
+                $this->linhaDaComissao($colunas, 'Fernanda Lima', '529.982.247-25', null, 'Sociedade civil'),
+            ], $this->getFormulario($raiz)['respostas']['70']);
+        });
+    }
+
+    public function testGravarOutraQuestaoNaoMexeNaComissao(): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
+            [$owner, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $payload = $this->postRespostas($raiz, [60 => 'Comentário']);
+
+            $this->assertArrayNotHasKey('70', $payload['erros'] ?? []);
+            $this->assertArrayNotHasKey('70', $this->respostasGravadas($raiz));
         });
     }
 

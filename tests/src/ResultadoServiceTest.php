@@ -370,6 +370,7 @@ class ResultadoServiceTest extends TestCase
     private function corpoDa11(array $trocas = [], ?callable $preparo = null, ?array $estrutura = null): array
     {
         [$raiz, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
+        $this->avaliadorNoEdital($raiz, 'Todas as propostas', 'Ana Paula Ferreira', '52998224725');
         $this->gravaMeta((int) $raiz->id, Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, json_encode([
             'id_formulario' => 109, 'id_formulario_versao' => 541, 'versao' => 12, 'respostas' => array_replace(self::RESPOSTAS_GRAVADAS, $trocas),
         ]));

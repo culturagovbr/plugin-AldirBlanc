@@ -822,15 +822,15 @@ class FormularioResultadoService
 
         return $this->respostasAutomaticas($raiz, $estrutura)
             + $anexos->porQuestao()
-            + array_diff_key($this->savedRespostas((int) $raiz->id, $estrutura), $anexos->documentos())
-            + $this->respostasSugeridas($raiz, $estrutura);
+            + $this->comComissaoDaConfiguracao($raiz, $estrutura, array_diff_key($this->savedRespostas((int) $raiz->id, $estrutura), $anexos->documentos())
+            + $this->respostasSugeridas($raiz, $estrutura));
     }
 
     /** A tabela da comissão é sempre a configuração do edital; da resposta fica só o vínculo. */
-    private function comComissaoDaConfiguracao(Opportunity $raiz, ?array $estrutura, array $respostas): array
+    private function comComissaoDaConfiguracao(Opportunity $raiz, ?array $estrutura, array $respostas, bool $isSoAsRecebidas = false): array
     {
         foreach ((new FormularioEstrutura($estrutura))->questoes() as $id => $questao) {
-            if (ComissaoAvaliadora::isComissao($questao)) {
+            if (ComissaoAvaliadora::isComissao($questao) && (!$isSoAsRecebidas || array_key_exists($id, $respostas))) {
                 $respostas[$id] = $this->comissao->linhas($raiz, $questao, $respostas[$id] ?? null);
             }
         }
@@ -884,7 +884,7 @@ class FormularioResultadoService
     public function saveRespostas(Opportunity $raiz, array $respostas, array $estrutura): array
     {
         $validator = new FormularioRespostasValidator($estrutura);
-        $doGestor = $this->semCalculadas($raiz, $validator->editaveis($respostas), $estrutura);
+        $doGestor = $this->comComissaoDaConfiguracao($raiz, $estrutura, $this->semCalculadas($raiz, $validator->editaveis($respostas), $estrutura), isSoAsRecebidas: true);
         $erros = $validator->validate($doGestor);
         $validas = array_diff_key($doGestor, $erros);
 
