@@ -429,6 +429,30 @@ class FormularioResultadoServiceTest extends TestCase
         });
     }
 
+    public function testEnvioLevaAsVariasOpcoesDaColunaComoLista(): void
+    {
+        $edital = $this->editalComTipo(null);
+        $espaco = [
+            'tipo_espaco' => 'Atelier', 'quantidade' => '1', 'nome_espaco_equipamento' => 'Espaço', 'cep' => '70070-000',
+            'territorios_prioritarios' => ['Área atingida por desastre natural', 'Assentamento ou acampamento'],
+            'porte' => 'Pequeno: até 499 m²', 'uso_subsidio' => ['Para custear atividades-meio (manutenção do espaço).'],
+            'atividade_regular' => 'Sim', 'data_finalizacao_subsidio' => '2026-12-30',
+        ];
+        $this->app->em->getConnection()->executeStatement(
+            'INSERT INTO opportunity_meta (object_id, key, value) VALUES (:id, :key, :value)',
+            ['id' => $edital->id, 'key' => Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, 'value' => json_encode([
+                'id_formulario' => 1, 'id_formulario_versao' => 657, 'versao' => 14, 'respostas' => [3156 => [$espaco]],
+            ])],
+        );
+
+        $this->comFormulario(5, 'estrutura-tipo-5-versao-657', function (FormularioResultadoService $servico) use ($edital) {
+            $linha = array_column($servico->conteudoParaEnvio($edital)['respostas'], 'resposta', 'id_par_questao')[18389]['resposta'][0] ?? [];
+
+            $this->assertSame(['Área atingida por desastre natural', 'Assentamento ou acampamento'], $linha['territorios_prioritarios'] ?? null);
+            $this->assertSame('2026-12-30', $linha['data_finalizacao_subsidio'] ?? null);
+        });
+    }
+
     public function testEspelhosMostramODadoDoEditalForaDasRespostas(): void
     {
         $edital = $this->editalComTipo('TCC Pontos de Cultura', str_repeat('a', 700));
