@@ -132,6 +132,23 @@ class FormularioRegrasTest extends TestCase
         return array_map(fn(int $tipo) => [$tipo], [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 20]);
     }
 
+    #[DataProvider('estruturasDe21De12')]
+    public function testTodaRegraDe21De12ESuportada(string $fixture): void
+    {
+        $estrutura = new FormularioEstrutura($this->respostaDaConecta($fixture));
+
+        foreach ($estrutura->questoes() as $questao) {
+            $this->assertTrue((new FormularioRegras($estrutura))->isTodaSuportada($questao), $questao['nome']);
+        }
+    }
+
+    public static function estruturasDe21De12(): array
+    {
+        $versoes = [1 => 685, 2 => 676, 3 => 672, 4 => 674, 5 => 657, 6 => 675, 8 => 673, 9 => 682, 10 => 683, 12 => 678, 13 => 679, 14 => 680, 15 => 681, 16 => 580, 17 => 677, 20 => 624];
+
+        return array_map(fn(int $tipo, int $versao) => ["estrutura-tipo-{$tipo}-versao-{$versao}"], array_keys($versoes), $versoes);
+    }
+
     private function regra(string $valor, string $operador = 'eq', int $fonte = 100): array
     {
         return [
