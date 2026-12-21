@@ -460,7 +460,7 @@ class Controller extends \MapasCulturais\Controllers\EntityController
 
         if (!$service->isResultadoFormComplete($raiz)) {
             $this->errorJson(
-                ['message' => i::__('Complete o formulário do resultado antes de enviar.')] + $this->impedimentosDoEnvio($raiz),
+                ['message' => i::__('Complete o formulário do resultado antes de enviar.')] + $service->impedimentosDoEnvio($raiz),
                 400,
             );
             return;
@@ -475,16 +475,6 @@ class Controller extends \MapasCulturais\Controllers\EntityController
         $service->enqueueResultadoSync($raiz);
 
         $this->json(['enfileirado' => true]);
-    }
-
-    /** Com a origem fora do ar, a recusa sai sem a lista do que falta. */
-    private function impedimentosDoEnvio(Opportunity $raiz): array
-    {
-        try {
-            return (new FormularioResultadoService())->impedimentosDoEnvio($raiz);
-        } catch (IntegrationError) {
-            return [];
-        }
     }
 
     /**

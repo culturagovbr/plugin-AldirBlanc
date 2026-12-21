@@ -491,6 +491,32 @@ class ControllerResultadoEnviarTest extends TestCase
         }, self::ESTRUTURA_INCOMPLETA);
     }
 
+    public function testEnvioLiberadoEnfileiraComUmaLeituraDoFormulario(): void
+    {
+        $this->comFormularioResultado(function () {
+            $raiz = $this->cenario('Subsite Enviar Uma Leitura');
+            FakeIntegrationProvider::$formulariosBuscados = [];
+
+            $this->enviar($raiz);
+
+            $this->assertCount(1, $this->jobsDeResultado());
+            $this->assertCount(1, FakeIntegrationProvider::$formulariosBuscados, 'a liberação do clique vale para o enfileiramento');
+        });
+    }
+
+    public function testFormularioIncompletoRecusaComUmaLeituraDoFormulario(): void
+    {
+        $this->comFormularioResultado(function () {
+            $raiz = $this->cenario('Subsite Enviar Incompleto Uma Leitura');
+            FakeIntegrationProvider::$formulariosBuscados = [];
+
+            $payload = $this->enviar($raiz);
+
+            $this->assertCount(1, $payload['data']['pendencias']);
+            $this->assertCount(1, FakeIntegrationProvider::$formulariosBuscados, 'a lista do que falta sai da leitura que recusou');
+        }, self::ESTRUTURA_INCOMPLETA);
+    }
+
     public function testMarcaDasRespostasDaTelaEnfileira(): void
     {
         $this->comFormularioResultado(function () {

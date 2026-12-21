@@ -31,9 +31,12 @@ class ResultadoService
 
     private OpportunityService $opportunityService;
 
+    private FormularioResultadoService $formulario;
+
     public function __construct()
     {
         $this->opportunityService = new OpportunityService();
+        $this->formulario = new FormularioResultadoService();
     }
 
     /** A régua é a fase final publicada — o flag da raiz mente em fluxo contínuo e nunca é olhado. */
@@ -151,11 +154,21 @@ class ResultadoService
     public function isResultadoFormComplete(Opportunity $raiz): bool
     {
         try {
-            return (new FormularioResultadoService())->isEnvioLiberado($raiz);
+            return $this->formulario->isEnvioLiberado($raiz);
         } catch (IntegrationError $e) {
             App::i()->log->warning("Resultado do edital {$raiz->id}: completude do formulário indisponível - " . $e->getMessage());
 
             return false;
+        }
+    }
+
+    /** O que impede o envio, lido como a liberação; com a origem fora do ar, sem a lista. */
+    public function impedimentosDoEnvio(Opportunity $raiz): array
+    {
+        try {
+            return $this->formulario->impedimentosDoEnvio($raiz);
+        } catch (IntegrationError) {
+            return [];
         }
     }
 
