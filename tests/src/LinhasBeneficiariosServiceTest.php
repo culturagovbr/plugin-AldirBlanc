@@ -17,18 +17,19 @@ class LinhasBeneficiariosServiceTest extends TestCase
         'tipo_agente' => 'Pessoa física',
         'cnpj' => '',
         'cpf' => '52998224725',
+        'nome_contemplado' => 'Ponto de Cultura Exemplo',
         'cota' => 'Proposta selecionada em ampla concorrência',
         'raca_etnia' => 'Parda',
         'pessoa_com_deficiencia' => 'Não',
         'valor_total_subsidio' => '15000.00',
         'tipo_espaco_cultural' => 'Atelier',
         'cep_espaco_cultural' => '70070-000',
-        'povos_comunidades_tradicionais' => '',
+        'povos_comunidades_tradicionais' => ['Não pertence'],
     ];
 
     private function service(?array $colunas = null): LinhasBeneficiariosService
     {
-        return new LinhasBeneficiariosService($colunas ?? $this->respostaDaConecta('modelo-pontos-de-cultura')['campos']);
+        return new LinhasBeneficiariosService($colunas ?? $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042')['campos']);
     }
 
     private function linha(array $daFonte = [], array $override = []): array
@@ -99,7 +100,7 @@ class LinhasBeneficiariosServiceTest extends TestCase
 
     public function testObrigatoriaVaziaPendeEAsDemaisNao(): void
     {
-        $linha = $this->linha(['raca_etnia' => null, 'cnpj' => null, 'povos_comunidades_tradicionais' => null]);
+        $linha = $this->linha(['raca_etnia' => null, 'cnpj' => null]);
 
         $this->assertSame(['raca_etnia' => 'Preenchimento obrigatório.'], $this->service()->pendencias($linha));
     }
@@ -117,7 +118,7 @@ class LinhasBeneficiariosServiceTest extends TestCase
         $this->assertSame([], $service->pendencias($comFonte));
         $this->assertSame('Negra', $doGestor['raca_etnia']['valor'], 'a célula do gestor não passa pela equivalência');
         $this->assertSame(['raca_etnia'], array_keys($service->pendencias($semEquivalencia)), 'maiúscula diferente é outro valor');
-        $this->assertSame(['Negra'], $service->mesclar(['raca_etnia' => ['Negra']], [], $equivalencias)['raca_etnia']['valor'], 'vários valores não têm equivalência');
+        $this->assertSame(['Preta', 'Branca'], $service->mesclar(['raca_etnia' => ['Negra', 'Branca']], [], $equivalencias)['raca_etnia']['valor'], 'a equivalência vale para cada valor');
     }
 
     public function testListaDiferenciaMaiusculas(): void
@@ -127,12 +128,12 @@ class LinhasBeneficiariosServiceTest extends TestCase
         $this->assertSame(['tipo_agente', 'raca_etnia'], array_keys($this->service()->pendencias($linha)));
     }
 
-    public function testColunaSemRegraAceitaQualquerTexto(): void
+    public function testColunaDeTextoAceitaQualquerTexto(): void
     {
-        $linha = $this->linha(['povos_comunidades_tradicionais' => 'Quilombola']);
+        $linha = $this->linha(['nome_contemplado' => 'Quilombola']);
 
         $this->assertSame([], $this->service()->pendencias($linha));
-        $this->assertSame('Quilombola', $this->service()->paraOEnvio($linha)['povos_comunidades_tradicionais']);
+        $this->assertSame('Quilombola', $this->service()->paraOEnvio($linha)['nome_contemplado']);
     }
 
     #[DataProvider('respostasSemValorUnico')]
@@ -236,7 +237,7 @@ class LinhasBeneficiariosServiceTest extends TestCase
 
     public static function tiposConhecidos(): array
     {
-        return [['cpf'], ['cnpj'], ['cep'], ['monetario'], ['lista'], ['texto'], ['a_definir']];
+        return [['cpf'], ['cnpj'], ['cep'], ['monetario'], ['lista'], ['lista_multipla'], ['texto'], ['a_definir']];
     }
 
     #[DataProvider('declaracoesDesconhecidas')]
@@ -256,5 +257,40 @@ class LinhasBeneficiariosServiceTest extends TestCase
     {
         $this->assertNotNull($this->pendenciaDaColuna('lista', 'opcional', 'Parda'));
         $this->assertNull($this->pendenciaDaColuna('lista', 'opcional', 'Parda', ['Parda']));
+    }
+
+    public function testVariosPovosDasOpcoesDeixamALinhaProntaESaemComoLista(): void
+    {
+        $povos = ['Comunidades quilombolas', 'Povos indígenas'];
+        $linha = $this->linha(['povos_comunidades_tradicionais' => [' Comunidades quilombolas ', '', 'Povos indígenas']]);
+
+        $this->assertSame([], $this->service()->pendencias($linha));
+        $this->assertSame($povos, $this->service()->paraOEnvio($linha)['povos_comunidades_tradicionais']);
+    }
+
+    public function testUmPovoEmTextoViraListaDeUmValor(): void
+    {
+        $linha = $this->linha(['povos_comunidades_tradicionais' => 'Povos ciganos']);
+
+        $this->assertSame([], $this->service()->pendencias($linha));
+        $this->assertSame(['Povos ciganos'], $this->service()->paraOEnvio($linha)['povos_comunidades_tradicionais']);
+    }
+
+    #[DataProvider('povosRecusados')]
+    public function testPovosQueOCultBrRecusaPendem(mixed $povos, string $motivo): void
+    {
+        $linha = $this->linha(['povos_comunidades_tradicionais' => $povos]);
+
+        $this->assertSame(['povos_comunidades_tradicionais' => $motivo], $this->service()->pendencias($linha));
+    }
+
+    public static function povosRecusados(): array
+    {
+        return [
+            'fora das opções' => [['Povos indígenas', 'Quilombolas'], 'O valor não é uma das opções do CultBR.'],
+            'não pertence acompanhado' => [['Não pertence', 'Povos indígenas'], '"Não pertence" não pode vir junto de outra opção.'],
+            'vazio na obrigatória' => [[], 'Preenchimento obrigatório.'],
+            'resposta que não é lista' => [[['Povos indígenas']], 'A resposta não é uma lista de opções.'],
+        ];
     }
 }
