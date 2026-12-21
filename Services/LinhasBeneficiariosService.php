@@ -156,6 +156,10 @@ class LinhasBeneficiariosService
             return $this->valores($bruto);
         }
 
+        if ($tipo === self::LISTA && self::isValorUnicoEmLista($bruto)) {
+            $bruto = $bruto[0];
+        }
+
         if (is_array($bruto) || is_object($bruto)) {
             return (array) $bruto === [] ? null : $bruto;
         }
@@ -188,6 +192,11 @@ class LinhasBeneficiariosService
         ));
 
         return $textos === [] ? null : $textos;
+    }
+
+    private static function isValorUnicoEmLista(mixed $bruto): bool
+    {
+        return is_array($bruto) && array_is_list($bruto) && count($bruto) === 1 && is_scalar($bruto[0]);
     }
 
     private function monetario(mixed $bruto): ?string

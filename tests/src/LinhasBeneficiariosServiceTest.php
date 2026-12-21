@@ -148,7 +148,7 @@ class LinhasBeneficiariosServiceTest extends TestCase
     public static function respostasSemValorUnico(): array
     {
         return [
-            'múltipla escolha' => [['Proposta selecionada em ampla concorrência']],
+            'múltipla escolha' => [['Proposta selecionada em ampla concorrência', 'Reserva de vagas para pessoas negras']],
             'endereço' => [(object) ['endereco' => 'Rua A', 'cep' => '70070-000']],
         ];
     }
@@ -292,5 +292,13 @@ class LinhasBeneficiariosServiceTest extends TestCase
             'vazio na obrigatória' => [[], 'Preenchimento obrigatório.'],
             'resposta que não é lista' => [[['Povos indígenas']], 'A resposta não é uma lista de opções.'],
         ];
+    }
+
+    public function testListaComUmValorValeComoEsseValor(): void
+    {
+        $linha = $this->linha(['cota' => ['Reserva de vagas para pessoas negras']]);
+
+        $this->assertSame([], $this->service()->pendencias($linha));
+        $this->assertSame('Reserva de vagas para pessoas negras', $this->service()->paraOEnvio($linha)['cota']);
     }
 }
