@@ -18,7 +18,7 @@ final class FormularioRespostasValidator
 
     private const MOEDA_NEGATIVA = 'o valor em reais não pode ser negativo';
     private const MOEDA_CASAS = 'o valor em reais tem no máximo duas casas decimais';
-    private const TIPOS_DE_COLUNA = ['text', 'number', 'currency', 'dropdown', 'escolha_unica'];
+    private const TIPOS_DE_COLUNA = ['text', 'number', 'currency', 'dropdown', 'escolha_unica', 'multipla_escolha', 'date'];
 
     private const REGRAS_DE_VALIDACAO = ['DATA_MINIMA', 'DATA_MAXIMA'];
 
@@ -476,6 +476,17 @@ final class FormularioRespostasValidator
         ));
     }
 
+    private function confereOpcoesDaColuna(array $opcoes, mixed $valor): ?FormularioVeredito
+    {
+        if (!is_array($valor) || !array_is_list($valor)) {
+            return FormularioVeredito::invalida('o valor deve ser uma lista de opções');
+        }
+
+        $foraDaLista = array_filter($valor, fn(mixed $opcao) => !in_array($opcao, $opcoes, true));
+
+        return $foraDaLista === [] ? null : FormularioVeredito::invalida('opção fora da lista');
+    }
+
     private function confereCelula(array $coluna, mixed $valor): ?FormularioVeredito
     {
         if ($this->isVazio($valor)) {
@@ -487,6 +498,8 @@ final class FormularioRespostasValidator
             'number' => $this->confereNumero($valor, $coluna['minimo'], $coluna['maximo']),
             'currency' => $this->confereNumero($valor, $coluna['minimo'], $coluna['maximo']) ?? $this->confereMoeda($valor, $coluna['minimo']),
             'dropdown', 'escolha_unica' => in_array($valor, $coluna['opcoes'], true) ? null : FormularioVeredito::invalida('opção fora da lista'),
+            'multipla_escolha' => $this->confereOpcoesDaColuna($coluna['opcoes'], $valor),
+            'date' => $this->confereData(['config' => []], $valor),
             default => FormularioVeredito::invalida("tipo de coluna não suportado: {$coluna['tipo']}"),
         };
     }

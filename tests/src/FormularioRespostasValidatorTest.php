@@ -243,14 +243,14 @@ class FormularioRespostasValidatorTest extends TestCase
 
     public static function estruturasPublicadas(): array
     {
-        $versoes = [1 => 685, 2 => 676, 3 => 672, 4 => 674, 6 => 675, 8 => 673, 9 => 682, 10 => 683, 12 => 678, 13 => 679, 14 => 680, 15 => 681, 16 => 580, 17 => 677, 20 => 624];
+        $versoes = [1 => 685, 2 => 676, 3 => 672, 4 => 674, 5 => 657, 6 => 675, 8 => 673, 9 => 682, 10 => 683, 12 => 678, 13 => 679, 14 => 680, 15 => 681, 16 => 580, 17 => 677, 20 => 624];
 
         $publicadas = array_combine(
             array_map(fn(int $tipo) => "tipo {$tipo}", array_keys($versoes)),
             array_map(fn(int $tipo, int $versao) => ["estrutura-tipo-{$tipo}-versao-{$versao}"], array_keys($versoes), $versoes),
         );
 
-        return $publicadas + ['tipo 5' => ['estrutura-tipo-5']];
+        return $publicadas;
     }
 
     /** @return list<string> */
@@ -356,6 +356,62 @@ class FormularioRespostasValidatorTest extends TestCase
 
         $this->assertArrayNotHasKey(2984, $this->da15()->validate([2984 => $linhas]));
         $this->assertArrayHasKey(2984, $this->da15()->pendencias([2984 => $linhas]));
+    }
+
+    private function espacoContemplado(array $trocas = []): array
+    {
+        return [$trocas + [
+            'tipo_espaco' => 'Atelier',
+            'quantidade' => 1,
+            'nome_espaco_equipamento' => 'Espaço',
+            'cep' => '70070-000',
+            'territorios_prioritarios' => ['Área atingida por desastre natural', 'Assentamento ou acampamento'],
+            'porte' => 'Pequeno: até 499 m²',
+            'uso_subsidio' => ['Para custear atividades-meio (manutenção do espaço).'],
+            'atividade_regular' => 'Sim',
+            'data_finalizacao_subsidio' => '2026-12-30',
+        ]];
+    }
+
+    public function testEspacoComVariasOpcoesDaListaEDataValidaPassa(): void
+    {
+        $respostas = [3156 => $this->espacoContemplado()];
+
+        $this->assertArrayNotHasKey(3156, $this->da15()->validate($respostas));
+        $this->assertArrayNotHasKey(3156, $this->da15()->pendencias($respostas));
+    }
+
+    #[DataProvider('celulasInvalidasDoEspaco')]
+    public function testCelulaInvalidaDoEspacoERecusada(array $trocas, string $motivo): void
+    {
+        $this->assertStringEndsWith($motivo, $this->da15()->validate([3156 => $this->espacoContemplado($trocas)])[3156] ?? '');
+    }
+
+    public static function celulasInvalidasDoEspaco(): array
+    {
+        return [
+            'opção fora da lista' => [['territorios_prioritarios' => ['Área atingida por desastre natural', 'Outra']], 'opção fora da lista'],
+            'várias opções em texto' => [['uso_subsidio' => 'Para custear atividades-meio (manutenção do espaço).'], 'o valor deve ser uma lista de opções'],
+            'data inexistente' => [['data_finalizacao_subsidio' => '2026-02-30'], 'formato AAAA-MM-DD'],
+            'data em dia/mês/ano' => [['data_finalizacao_subsidio' => '30/12/2026'], 'formato AAAA-MM-DD'],
+        ];
+    }
+
+    #[DataProvider('celulasVaziasDoEspaco')]
+    public function testCelulaObrigatoriaVaziaDoEspacoPende(string $coluna, mixed $vazio): void
+    {
+        $respostas = [3156 => $this->espacoContemplado([$coluna => $vazio])];
+
+        $this->assertArrayNotHasKey(3156, $this->da15()->validate($respostas));
+        $this->assertStringEndsWith('preenchimento obrigatório', $this->da15()->pendencias($respostas)[3156] ?? '');
+    }
+
+    public static function celulasVaziasDoEspaco(): array
+    {
+        return [
+            'várias opções' => ['territorios_prioritarios', []],
+            'data' => ['data_finalizacao_subsidio', null],
+        ];
     }
 
     private function tabelaDeLinhasFixas(bool $permiteNovasLinhas): FormularioRespostasValidator
