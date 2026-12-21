@@ -253,6 +253,17 @@ class Controller extends \MapasCulturais\Controllers\EntityController
         $this->json($estado);
     }
 
+    /** Só a situação do último envio: o card acompanha o andamento sem refazer o formulário. */
+    public function GET_resultadoUltimoEnvio(): void
+    {
+        $opportunity = $this->resultadoFormularioOpportunity();
+        if ($opportunity === null) {
+            return;
+        }
+
+        $this->json(['ultimoEnvio' => (new ResultadoService())->ultimoEnvio((int) $opportunity->id)]);
+    }
+
     /**
      * Salva respostas (inclusive parciais) do formulário de resultado e devolve o estado novo.
      *

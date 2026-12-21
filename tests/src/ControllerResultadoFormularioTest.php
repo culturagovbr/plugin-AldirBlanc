@@ -95,6 +95,14 @@ class ControllerResultadoFormularioTest extends TestCase
         return $this->callJson(fn() => $controller->callGetResultadoFormulario());
     }
 
+    private function getUltimoEnvio(Opportunity $raiz): array
+    {
+        $controller = new TestableController();
+        $controller->data = ['opportunityId' => $raiz->id];
+
+        return $this->callJson(fn() => $controller->callGetResultadoUltimoEnvio());
+    }
+
     private function postRespostas(Opportunity $raiz, array $respostas): array
     {
         $controller = new TestableController();
@@ -1288,6 +1296,34 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->assertSame('valor_total_subsidio', $payload['ultimoEnvio']['recusas'][0]['coluna']);
             $this->assertStringNotContainsString('15.000,00', (string) $this->app->response->getBody());
             $this->assertArrayNotHasKey('aConferir', $payload['ultimoEnvio'], 'o que serve à conferência não vai para a tela');
+        });
+    }
+
+    public function testReleituraLeveDevolveASituacaoSemOFormulario(): void
+    {
+        $this->comFormulario(function () {
+            [, $raiz] = $this->cenario();
+            (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Aguardando, ['contadoDe' => (new \DateTime())->format(\DateTime::ATOM)]);
+            FakeIntegrationProvider::$formulariosBuscados = [];
+
+            $payload = $this->getUltimoEnvio($raiz);
+
+            $this->assertSame(['ultimoEnvio'], array_keys($payload), 'sem estrutura, respostas nem impedimentos');
+            $this->assertSame('aguardando', $payload['ultimoEnvio']['situacao']);
+            $this->assertNotNull($payload['ultimoEnvio']['novoPedidoEm']);
+            $this->assertSame([], FakeIntegrationProvider::$formulariosBuscados, 'a releitura não vai ao CultBR');
+        });
+    }
+
+    public function testReleituraLeveDeQuemNaoControlaOEditalRecebe403(): void
+    {
+        $this->comFormulario(function () {
+            [, $raiz] = $this->cenario();
+            $this->login($this->userDirector->createUser());
+
+            $this->getUltimoEnvio($raiz);
+
+            $this->assertEquals(403, $this->responseStatus());
         });
     }
 
