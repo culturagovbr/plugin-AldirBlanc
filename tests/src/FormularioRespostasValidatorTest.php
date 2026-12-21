@@ -14,6 +14,8 @@ class FormularioRespostasValidatorTest extends TestCase
 {
     use LoadsConectaResponses;
 
+    private const MULTIPLICACAO = ['tipo' => 'multiplicacao', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'valor']]];
+
     private function estrutura(array $questoes): array
     {
         return ['id_formulario' => 1, 'secoes' => [['etapas' => [['questoes' => $questoes]]]]];
@@ -238,10 +240,13 @@ class FormularioRespostasValidatorTest extends TestCase
     public static function estruturasPublicadas(): array
     {
         $tipos = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 20];
+        $de21deDezembro = [1 => 666, 2 => 663, 12 => 664, 13 => 667, 14 => 639, 15 => 665];
 
         return array_combine(
             array_map(fn(int $tipo) => "tipo {$tipo}", $tipos),
-            array_map(fn(int $tipo) => ["estrutura-tipo-{$tipo}"], $tipos),
+            array_map(fn(int $tipo) => [
+                isset($de21deDezembro[$tipo]) ? "estrutura-tipo-{$tipo}-versao-{$de21deDezembro[$tipo]}" : "estrutura-tipo-{$tipo}",
+            ], $tipos),
         );
     }
 
@@ -530,7 +535,68 @@ class FormularioRespostasValidatorTest extends TestCase
             'máscara do complemento' => [['tipo_questao' => 'radio', 'opcao' => ['itens' => [$complemento]]], 'máscara não reconhecida: telefone'],
             'máscara da coluna' => [['tipo_questao' => 'Tabela Dinâmica', 'config' => ['columns' => [['key' => 'a', 'type' => 'text', 'mask' => 'telefone']]]], 'máscara não reconhecida: telefone'],
             'tipo da coluna' => [['tipo_questao' => 'tabela', 'config' => ['tabela' => ['colunas' => [['id' => 'a', 'tipo' => 'mapa']]]]], 'tipo de coluna não suportado: mapa'],
+            'fórmula que não é multiplicação' => [self::tabelaCalculada(['tipo' => 'soma', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'valor']]]), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
+            'multiplicação de três colunas' => [self::tabelaCalculada(['tipo' => 'multiplicacao', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'valor'], ['coluna' => 'vagas']]]), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
+            'operando fora da tabela' => [self::tabelaCalculada(['tipo' => 'multiplicacao', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'preco']]]), 'coluna calculada não suportada: Total (operando que não é coluna da tabela)'],
+            'operando que é a própria coluna' => [self::tabelaCalculada(['tipo' => 'multiplicacao', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'total']]]), 'coluna calculada não suportada: Total (operando que não é coluna da tabela)'],
+            'rodapé com outra agregação' => [self::tabelaCalculada(self::MULTIPLICACAO, ['total' => ['tipo' => 'valor', 'agregacao' => 'media']]), 'rodapé da tabela não suportado: total'],
+            'rodapé com célula de outro tipo' => [self::tabelaCalculada(self::MULTIPLICACAO, ['total' => ['tipo' => 'formula', 'agregacao' => 'soma']]), 'rodapé da tabela não suportado: total'],
+            'rodapé de coluna inexistente' => [self::tabelaCalculada(self::MULTIPLICACAO, ['preco' => ['tipo' => 'valor', 'agregacao' => 'soma']]), 'rodapé da tabela não suportado: preco'],
+            'fórmula em texto com coluna inexistente' => [self::dinamicaCalculada('vagas * preco'), 'coluna calculada não suportada: Total (operando que não é coluna da tabela)'],
+            'fórmula em texto com outro operador' => [self::dinamicaCalculada('vagas + valor'), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
+            'fórmula que não é texto na dinâmica' => [self::dinamicaCalculada(['tipo' => 'multiplicacao']), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
         ];
+    }
+
+    private static function tabelaCalculada(array $formula, array $rodape = []): array
+    {
+        return ['tipo_questao' => 'tabela', 'config' => ['tabela' => [
+            'colunas' => [
+                ['id' => 'nome', 'nome' => 'Nome', 'tipo' => 'text'],
+                ['id' => 'vagas', 'nome' => 'Vagas', 'tipo' => 'number'],
+                ['id' => 'valor', 'nome' => 'Valor', 'tipo' => 'currency'],
+                ['id' => 'total', 'nome' => 'Total', 'tipo' => 'formula', 'formula' => $formula, 'somenteLeitura' => true],
+            ],
+            'linhaRodape' => ['celulas' => $rodape],
+        ]]];
+    }
+
+    private static function dinamicaCalculada(mixed $formula): array
+    {
+        return ['tipo_questao' => 'Tabela Dinâmica', 'config' => ['columns' => [
+            ['key' => 'vagas', 'label' => 'Vagas', 'type' => 'number'],
+            ['key' => 'valor', 'label' => 'Valor', 'type' => 'currency'],
+            ['key' => 'total', 'label' => 'Total', 'type' => 'currency', 'formula' => $formula, 'readOnly' => true],
+        ]]];
+    }
+
+    #[DataProvider('tabelasCalculadasReconhecidas')]
+    public function testColunaCalculadaReconhecidaNaoBloqueia(array $questao): void
+    {
+        $validator = $this->validator([$this->questao($questao + ['requerida' => false])]);
+
+        $this->assertSame([], $validator->bloqueios([]));
+    }
+
+    public static function tabelasCalculadasReconhecidas(): array
+    {
+        return [
+            'multiplicação com rodapé de soma e texto' => [self::tabelaCalculada(self::MULTIPLICACAO, [
+                'nome' => ['tipo' => 'texto', 'texto' => 'Total'],
+                'vagas' => ['tipo' => 'valor', 'agregacao' => 'soma'],
+                'total' => ['tipo' => 'valor', 'agregacao' => 'soma'],
+            ])],
+            'multiplicação sem rodapé' => [self::tabelaCalculada(self::MULTIPLICACAO)],
+            'fórmula em texto na dinâmica' => [self::dinamicaCalculada('vagas * valor')],
+            'fórmula em texto sem espaços' => [self::dinamicaCalculada('vagas*valor')],
+        ];
+    }
+
+    public function testCelulaCalculadaNaoEConferidaNaLinha(): void
+    {
+        $validator = $this->validator([$this->questao(self::tabelaCalculada(self::MULTIPLICACAO))]);
+
+        $this->assertSame([], $validator->validate([10 => [['nome' => 'Música', 'vagas' => 2, 'valor' => 100, 'total' => 'qualquer']]]));
     }
 
     public function testQuestaoInvisivelOuSomenteLeituraNaoBloqueia(): void

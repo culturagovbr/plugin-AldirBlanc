@@ -164,11 +164,18 @@ final class FormularioRespostasValidator
             return self::TIPO_NAO_SUPORTADO;
         }
 
-        $colunas = FormularioTabela::daQuestao($questao)->colunas;
-        $tipos = array_diff(array_column($colunas, 'tipo'), self::TIPOS_DE_COLUNA);
+        $tabela = FormularioTabela::daQuestao($questao);
+        $colunas = $tabela->colunas;
+        $digitadas = array_filter($colunas, fn(array $coluna) => $coluna['formula'] === null);
+        $tipos = array_diff(array_column($digitadas, 'tipo'), self::TIPOS_DE_COLUNA);
 
         if ($tipos !== []) {
             return 'tipo de coluna não suportado: ' . implode(', ', $tipos);
+        }
+
+        $calculo = $tabela->motivoDoCalculoNaoSuportado();
+        if ($calculo !== null) {
+            return $calculo;
         }
 
         $mascaras = array_filter(
