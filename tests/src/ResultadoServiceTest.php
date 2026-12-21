@@ -355,7 +355,7 @@ class ResultadoServiceTest extends TestCase
     ];
 
     /** Corpo das respostas, por id de envio, com as respostas gravadas na estrutura da 1.1. */
-    private function corpoDa11(array $trocas = [], ?callable $preparo = null): array
+    private function corpoDa11(array $trocas = [], ?callable $preparo = null, ?array $estrutura = null): array
     {
         [$raiz, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
         $this->gravaMeta((int) $raiz->id, Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, json_encode([
@@ -369,9 +369,25 @@ class ResultadoServiceTest extends TestCase
             }
 
             $corpo = array_column($this->corpo($fase)->toArray()['respostas'], 'resposta', 'id_par_questao');
-        }, $this->respostaDaConecta('estrutura-tipo-1'));
+        }, $estrutura ?? $this->respostaDaConecta('estrutura-tipo-1'));
 
         return array_map(fn(array $resposta) => $resposta['resposta'], $corpo);
+    }
+
+    private function estruturaDa11ComTabelaEditavel(): array
+    {
+        $estrutura = $this->respostaDaConecta('estrutura-tipo-1');
+        foreach ($estrutura['secoes'] as $s => $secao) {
+            foreach ($secao['etapas'] as $e => $etapa) {
+                foreach ($etapa['questoes'] as $q => $questao) {
+                    if ($questao['id_questao'] === 2189) {
+                        $estrutura['secoes'][$s]['etapas'][$e]['questoes'][$q]['somente_leitura'] = false;
+                    }
+                }
+            }
+        }
+
+        return $estrutura;
     }
 
     public function testCorpoSaiComoOAceitoPelaHomologacao(): void
@@ -408,7 +424,7 @@ class ResultadoServiceTest extends TestCase
             $raiz->registrationRanges = [['label' => 'Música', 'limit' => 1, 'value' => '10000'], ['label' => 'Dança', 'limit' => 2, 'value' => 5001]];
             $raiz->save(true);
             $this->app->enableAccessControl();
-        });
+        }, estrutura: $this->estruturaDa11ComTabelaEditavel());
 
         $this->assertSame([
             ['categoria' => 'Música', 'quantidade_contemplados' => 0, 'valor_individual' => 10000],
@@ -423,7 +439,7 @@ class ResultadoServiceTest extends TestCase
             $raiz->registrationRanges = [['label' => 'Música', 'limit' => 1, 'value' => null]];
             $raiz->save(true);
             $this->app->enableAccessControl();
-        });
+        }, estrutura: $this->estruturaDa11ComTabelaEditavel());
 
         $this->assertSame([['categoria' => 'Música', 'quantidade_contemplados' => 0, 'valor_individual' => null]], $corpo[13922]);
     }
@@ -602,6 +618,26 @@ class ResultadoServiceTest extends TestCase
             ['id_questao' => 50, 'id_questao_etapa' => 950, 'nome' => 'Total', 'tipo_questao' => 'número', 'tag' => 'total_inscritos_1_1', 'config' => ['regras' => ['itens' => [$regra]]]],
             ['id_questao' => 51, 'id_questao_etapa' => 951, 'nome' => 'Houve?', 'tipo_questao' => 'booleano'],
         ]]]]]]);
+    }
+
+    #[DataProvider('automaticasPorEdicao')]
+    public function testAutomaticaSoVaiNoCorpoQuandoAQuestaoEEditavel(bool $somenteLeitura, array $esperado): void
+    {
+        [, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
+
+        $this->comFormularioResultado(function () use ($fase, $esperado) {
+            $this->assertSame($esperado, array_column($this->corpo($fase)->toArray()['respostas'], 'id_par_questao'));
+        }, ['id_formulario' => 110, 'id_formulario_versao' => 1, 'versao' => 1, 'secoes' => [['etapas' => [['questoes' => [
+            ['id_questao' => 50, 'id_questao_etapa' => 950, 'nome' => 'Total', 'tipo_questao' => 'número', 'tag' => 'total_inscritos_1_1', 'somente_leitura' => $somenteLeitura],
+        ]]]]]]);
+    }
+
+    public static function automaticasPorEdicao(): array
+    {
+        return [
+            'somente leitura' => [true, []],
+            'editável' => [false, [950]],
+        ];
     }
 
     public function testQuestaoSemEnderecoNoParFicaForaDoCorpo(): void

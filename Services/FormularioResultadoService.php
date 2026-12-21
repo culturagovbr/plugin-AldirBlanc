@@ -620,7 +620,11 @@ class FormularioResultadoService
 
         $leitura = new FormularioEstrutura($estrutura);
         $validator = new FormularioRespostasValidator($estrutura);
-        $automaticas = $this->respostasAutomaticas($raiz, $estrutura);
+        $automaticas = array_filter(
+            $this->respostasAutomaticas($raiz, $estrutura),
+            fn(int $id) => empty($leitura->questoes()[$id]['somente_leitura']),
+            ARRAY_FILTER_USE_KEY,
+        );
         $valores = $this->respostasVigentes($raiz, $estrutura);
         $anexados = array_intersect_key($valores, $validator->documentosVisiveis($valores));
 
