@@ -45,7 +45,7 @@ final class ComissaoAvaliadora
     }
 
     /**
-     * Avaliadores ativos de todas as fases, cada agente uma vez, com o nome das comissões em que está.
+     * Avaliadores ativos das fases de seleção, cada agente uma vez, com o nome das comissões em que está.
      * @return list<array{nome: string, cpf: string, categoria: string}>
      */
     public function integrantes(Opportunity $raiz): array
@@ -53,11 +53,17 @@ final class ComissaoAvaliadora
         return $this->integrantesPorRaiz[(int) $raiz->id] ??= $this->montaIntegrantes($raiz);
     }
 
+    /** Prestação de informações e execução vêm depois do resultado e não compõem a comissão. */
+    private static function isFaseDeSelecao(Opportunity $fase): bool
+    {
+        return !$fase->isReportingPhase && !$fase->isExecutionPhase;
+    }
+
     private function montaIntegrantes(Opportunity $raiz): array
     {
         $configuracoes = array_values(array_filter(array_map(
             fn(Opportunity $fase) => $fase->evaluationMethodConfiguration,
-            $raiz->allPhases ?? [],
+            array_filter($raiz->allPhases ?? [], fn(Opportunity $fase) => self::isFaseDeSelecao($fase)),
         )));
 
         if ($configuracoes === []) {

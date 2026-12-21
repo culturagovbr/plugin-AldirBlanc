@@ -413,6 +413,39 @@ class ControllerResultadoFormularioTest extends TestCase
         });
     }
 
+    public function testComissaoNaoTrazAvaliadoresDaPrestacaoNemDaExecucao(): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
+            [$owner, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->avaliadorNoEdital($this->faseDepoisDoResultado($raiz, 'isReportingPhase'), 'Prestação', 'Inácio Prestação', '39053344705');
+            $this->avaliadorNoEdital($this->faseDepoisDoResultado($raiz, 'isExecutionPhase'), 'Execução', 'Eva Execução', '529.982.247-25');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $nomes = array_column($this->getFormulario($raiz)['respostas']['70'], 'nome');
+
+            $this->assertSame(['Antônio Pereira'], $nomes);
+        });
+    }
+
+    private function faseDepoisDoResultado(Opportunity $raiz, string $marcador): Opportunity
+    {
+        $this->app->disableAccessControl();
+        $fase = new ($raiz->owner->opportunityClassName)();
+        $fase->owner = $raiz->owner;
+        $fase->ownerEntity = $raiz->owner;
+        $fase->name = $marcador;
+        $fase->shortDescription = 'desc';
+        $fase->status = Opportunity::STATUS_PHASE;
+        $fase->parent = $raiz;
+        $fase->$marcador = true;
+        $fase->save(true);
+        $this->app->enableAccessControl();
+
+        return $fase;
+    }
+
     public function testSemNomeCompletoVaiONomeDoAgente(): void
     {
         $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
