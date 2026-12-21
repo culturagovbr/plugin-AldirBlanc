@@ -21,6 +21,14 @@ class LinhasBeneficiariosService
 
     private const OPCAO_EXCLUSIVA = 'Não pertence';
 
+    private const COLUNA_CNPJ = 'cnpj';
+    private const COLUNA_TIPO_AGENTE = 'tipo_agente';
+    private const AGENTES_COM_CNPJ = [
+        'Microempreendedor individual - MEI',
+        'Pessoa Jurídica com fins lucrativos (empresas)',
+        'Pessoa Jurídica sem fins lucrativos (OSCs)',
+    ];
+
     /** @param list<array> $colunas do modelo de planilha do edital */
     public function __construct(private readonly array $colunas)
     {
@@ -62,7 +70,10 @@ class LinhasBeneficiariosService
         $pendencias = [];
 
         foreach ($this->colunas as $coluna) {
-            $motivo = $this->pendencia($coluna, $linhaMesclada[$coluna['coluna']]['valor'] ?? null);
+            $valor = $linhaMesclada[$coluna['coluna']]['valor'] ?? null;
+            $motivo = $this->isCnpjFaltando($coluna, $valor, $linhaMesclada)
+                ? i::__('CNPJ obrigatório para MEI e pessoa jurídica.')
+                : $this->pendencia($coluna, $valor);
 
             if ($motivo !== null) {
                 $pendencias[$coluna['coluna']] = $motivo;
@@ -97,6 +108,13 @@ class LinhasBeneficiariosService
         return self::isListaDeTextos($valor)
             ? array_map(fn(string $item) => $equivalencias[$item] ?? $item, $valor)
             : $valor;
+    }
+
+    private function isCnpjFaltando(array $coluna, mixed $valor, array $linhaMesclada): bool
+    {
+        return $coluna['coluna'] === self::COLUNA_CNPJ
+            && $valor === null
+            && in_array($linhaMesclada[self::COLUNA_TIPO_AGENTE]['valor'] ?? null, self::AGENTES_COM_CNPJ, true);
     }
 
     private function pendencia(array $coluna, mixed $valor): ?string

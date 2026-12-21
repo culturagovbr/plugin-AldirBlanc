@@ -27,6 +27,8 @@ class LinhasBeneficiariosServiceTest extends TestCase
         'povos_comunidades_tradicionais' => ['Não pertence'],
     ];
 
+    private const PESSOA_JURIDICA = 'Pessoa Jurídica sem fins lucrativos (OSCs)';
+
     private function service(?array $colunas = null): LinhasBeneficiariosService
     {
         return new LinhasBeneficiariosService($colunas ?? $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042')['campos']);
@@ -300,5 +302,31 @@ class LinhasBeneficiariosServiceTest extends TestCase
 
         $this->assertSame([], $this->service()->pendencias($linha));
         $this->assertSame('Reserva de vagas para pessoas negras', $this->service()->paraOEnvio($linha)['cota']);
+    }
+
+    #[DataProvider('modelosComCnpjCondicional')]
+    public function testCnpjVazioPendeParaMeiEPessoaJuridica(string $modelo): void
+    {
+        $service = $this->service($this->respostaDaConecta($modelo)['campos']);
+        $pendenciaDoCnpj = fn(string $tipoAgente, ?string $cnpj) => $service->pendencias(
+            $service->mesclar(['tipo_agente' => $tipoAgente, 'cnpj' => $cnpj], []),
+        )['cnpj'] ?? null;
+
+        foreach (['Microempreendedor individual - MEI', 'Pessoa Jurídica com fins lucrativos (empresas)', self::PESSOA_JURIDICA] as $tipoAgente) {
+            $this->assertSame('CNPJ obrigatório para MEI e pessoa jurídica.', $pendenciaDoCnpj($tipoAgente, null), $tipoAgente);
+        }
+
+        $this->assertNull($pendenciaDoCnpj(self::PESSOA_JURIDICA, '11.222.333/0001-81'));
+        $this->assertNull($pendenciaDoCnpj('Pessoa física', null));
+        $this->assertNull($pendenciaDoCnpj('Grupo ou coletivo sem constituição jurídica', null));
+        $this->assertNull($pendenciaDoCnpj('pessoa jurídica sem fins lucrativos (oscs)', null), 'só o rótulo exato do modelo');
+    }
+
+    public static function modelosComCnpjCondicional(): array
+    {
+        return [
+            'ação 2.1' => ['modelo-pontos-de-cultura-edital-54042'],
+            'ação 1.1, fomento TEC' => ['modelo-fomento-cultural-tec-edital-54053'],
+        ];
     }
 }
