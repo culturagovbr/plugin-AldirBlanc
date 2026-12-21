@@ -587,6 +587,7 @@ class Controller extends \MapasCulturais\Controllers\EntityController
         $service = new BeneficiariosService($planilha);
         $colunas = $planilha['colunas'];
         $faseFinal = $service->faseFinalPublicada($opportunity);
+        $isRecusasAlemDoTeto = (new ResultadoService())->recusasDeCelula((int) $opportunity->id)['isAlemDoTeto'];
 
         // A tabela da aplicação já pagina e filtra; aqui só vêm as células das inscrições que ela listou.
         if (isset($this->data['registrationIds'])) {
@@ -596,6 +597,7 @@ class Controller extends \MapasCulturais\Controllers\EntityController
                 'data' => $service->linhasDe($opportunity, $ids),
                 'colunas' => $colunas,
                 'faseFinal' => $faseFinal ? (int) $faseFinal->id : null,
+                'recusasAlemDoTeto' => $isRecusasAlemDoTeto,
             ]);
             return;
         }
@@ -612,6 +614,7 @@ class Controller extends \MapasCulturais\Controllers\EntityController
             'skip' => $skip,
             'limit' => $limit,
             'colunas' => $colunas,
+            'recusasAlemDoTeto' => $isRecusasAlemDoTeto,
         ]);
     }
 

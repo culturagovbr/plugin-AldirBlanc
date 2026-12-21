@@ -277,6 +277,7 @@ class ResultadoService
             'id' => null,
             'mensagem' => null,
             'recusas' => [],
+            'recusasAlemDoTeto' => false,
             'totalPendentes' => 0,
         ], JSON_UNESCAPED_UNICODE));
     }
@@ -305,7 +306,7 @@ class ResultadoService
 
     /**
      * As recusas de célula do último envio que o gestor ainda não alterou.
-     * @return array{porInscricao: array<string, array<string, string>>} motivo por inscrição e coluna
+     * @return array{porInscricao: array<string, array<string, string>>, isAlemDoTeto: bool} motivo por inscrição e coluna
      */
     public function recusasDeCelula(int $raizId): array
     {
@@ -318,7 +319,7 @@ class ResultadoService
             }
         }
 
-        return ['porInscricao' => $porInscricao];
+        return ['porInscricao' => $porInscricao, 'isAlemDoTeto' => (bool) ($gravado['recusasAlemDoTeto'] ?? false)];
     }
 
     private static function isRecusaDeCelula(array $recusa): bool

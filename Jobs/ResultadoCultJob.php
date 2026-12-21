@@ -280,6 +280,7 @@ class ResultadoCultJob extends JobType
 			'tipo' => $tipo,
 			'mensagem' => $recusas->resumo,
 			'recusas' => $recusas->itens,
+			'recusasAlemDoTeto' => $recusas->isAlemDoTeto,
 		]);
 	}
 

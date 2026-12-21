@@ -174,6 +174,23 @@ class ControllerResultadoBeneficiariosTest extends TestCase
         $this->assertSame('Parda', $this->getPagina($raiz)['data'][0]['celulas']['raca_etnia']['valor'], 'o valor persiste entre requisições');
     }
 
+    #[DataProvider('recusasNoTeto')]
+    public function testGetAvisaQuandoHaRecusasAlemDasMarcadas(bool $isAlemDoTeto): void
+    {
+        [$raiz, $fase, $owner] = $this->editalComCategorias();
+        $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusasAlemDoTeto' => $isAlemDoTeto]);
+        $this->login($owner);
+
+        $this->assertSame($isAlemDoTeto, $this->getPagina($raiz)['recusasAlemDoTeto']);
+        $this->assertSame($isAlemDoTeto, $this->getPagina($raiz, ['registrationIds' => ''])['recusasAlemDoTeto']);
+    }
+
+    public static function recusasNoTeto(): array
+    {
+        return ['acima do teto' => [true], 'dentro do teto' => [false]];
+    }
+
     public function testPostDevolveALinhaSemARecusaDaCelulaGravada(): void
     {
         [$raiz, $fase, $owner] = $this->editalComCategorias();

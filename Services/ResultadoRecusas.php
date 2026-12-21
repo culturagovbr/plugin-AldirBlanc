@@ -14,11 +14,13 @@ final class ResultadoRecusas
     /**
      * @param list<array> $itens uma recusa por questão, por célula da planilha ou geral
      * @param bool $isDeOutraVersao a resposta tem questão que não é da versão vigente do formulário
+     * @param bool $isAlemDoTeto a resposta tem mais recusas que os itens guardados
      */
     private function __construct(
         public readonly string $resumo,
         public readonly array $itens = [],
         public readonly bool $isDeOutraVersao = false,
+        public readonly bool $isAlemDoTeto = false,
     ) {
     }
 
@@ -113,6 +115,7 @@ final class ResultadoRecusas
         return new self(
             i::__('O CultBR encontrou inconsistências na planilha de contemplados, e nenhuma linha foi salva.'),
             $itens,
+            isAlemDoTeto: count($legiveis) > self::TETO_DE_ITENS,
         );
     }
 

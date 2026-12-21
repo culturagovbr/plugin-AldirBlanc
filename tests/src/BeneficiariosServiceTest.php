@@ -299,10 +299,10 @@ class BeneficiariosServiceTest extends TestCase
         $this->assertNull($this->celula($linha, 'raca_etnia'), 'lista só entra na coluna de vários valores');
     }
 
-    private function recusaCelulas(Opportunity $raiz, string $number, array $colunas): void
+    private function recusaCelulas(Opportunity $raiz, string $number, array $colunas, bool $isAlemDoTeto = false): void
     {
         $recusas = array_map(fn(string $coluna) => ['tipo' => 'linha', 'indice' => 0, 'inscricao' => $number, 'chave' => $coluna, 'coluna' => $coluna, 'regra' => null, 'descricao' => "{$coluna} recusada"], $colunas);
-        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusas' => $recusas]);
+        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusas' => $recusas, 'recusasAlemDoTeto' => $isAlemDoTeto]);
     }
 
     public function testCelulaRecusadaVemMarcadaNaLinhaDaInscricao(): void

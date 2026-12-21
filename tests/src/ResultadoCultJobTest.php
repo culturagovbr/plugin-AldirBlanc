@@ -1061,6 +1061,22 @@ class ResultadoCultJobTest extends TestCase
         $this->assertSame([$numeros[1], 'CPF'], [$ultimo['recusas'][0]['inscricao'], $ultimo['recusas'][0]['coluna']]);
     }
 
+    #[DataProvider('recusasDeLinha')]
+    public function testRecusaGuardaSeHaMaisLinhasQueOTeto(int $total, bool $isAlemDoTeto): void
+    {
+        [$raiz] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
+        $inconsistencias = array_fill(0, $total, ['indice' => 0, 'coluna' => 'cpf', 'regra' => 'cpf_valido', 'descricao' => 'CPF inválido']);
+
+        $this->processaComFalha($raiz, $this->falhaDoPost(IntegrationError::http('recusado', 422, (string) json_encode(['inconsistencias' => $inconsistencias]))));
+
+        $this->assertSame($isAlemDoTeto, (new ResultadoService())->recusasDeCelula((int) $raiz->id)['isAlemDoTeto']);
+    }
+
+    public static function recusasDeLinha(): array
+    {
+        return ['no teto' => [100, false], 'acima do teto' => [101, true]];
+    }
+
     public function testRecusaPelaQuestaoDaPlanilhaNaoFicaComoEnviada(): void
     {
         [$raiz, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());

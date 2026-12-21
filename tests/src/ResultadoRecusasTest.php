@@ -226,6 +226,19 @@ class ResultadoRecusasTest extends TestCase
         $this->assertSame(['cpf', 'CPF'], [$recusas->itens[0]['chave'], $recusas->itens[0]['coluna']]);
     }
 
+    #[DataProvider('totaisDeInconsistencias')]
+    public function testAvisaQuandoHaMaisRecusasQueOTeto(int $total, bool $isAlemDoTeto): void
+    {
+        $inconsistencias = array_fill(0, $total, ['indice' => 0, 'coluna' => 'cpf', 'regra' => 'cpf_valido', 'descricao' => 'CPF inválido']);
+
+        $this->assertSame($isAlemDoTeto, ResultadoRecusas::daResposta(422, json_encode(['inconsistencias' => $inconsistencias]), null)->isAlemDoTeto);
+    }
+
+    public static function totaisDeInconsistencias(): array
+    {
+        return ['no teto' => [100, false], 'acima do teto' => [101, true]];
+    }
+
     public function testListaDeRecusasTemTeto(): void
     {
         $inconsistencias = array_fill(0, 150, ['indice' => 0, 'coluna' => 'cpf', 'regra' => 'cpf_valido', 'descricao' => 'CPF inválido']);
