@@ -414,8 +414,18 @@ class FormularioResultadoService
         return match (true) {
             str_starts_with($tag, 'valor_total_repassado') => $this->valorTotalRepassado($raiz),
             $this->isTabelaDeCategorias($tag) => $this->linhasPorCategoria($raiz, $questao),
+            FormularioTabela::daQuestao($questao)->linhasFixas !== [] => $this->linhasDoFormulario($questao),
             default => null,
         };
+    }
+
+    /** As linhas que o formulário publica, com as células fixadas preenchidas e as demais em branco. */
+    private function linhasDoFormulario(array $questao): array
+    {
+        $tabela = FormularioTabela::daQuestao($questao);
+        $emBranco = array_fill_keys(array_column($tabela->colunas, 'id'), null);
+
+        return array_map(fn(array $fixadas) => array_replace($emBranco, $fixadas), $tabela->linhasFixas);
     }
 
     private function isTabelaDeCategorias(string $tag): bool

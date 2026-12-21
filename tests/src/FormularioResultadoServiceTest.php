@@ -388,6 +388,23 @@ class FormularioResultadoServiceTest extends TestCase
         });
     }
 
+    public function testTabelaDeLinhasFixasAbreComAsLinhasDoFormulario(): void
+    {
+        $edital = $this->editalComTipo(null);
+
+        $this->comFormulario(5, 'estrutura-tipo-5-versao-657', function (FormularioResultadoService $servico) use ($edital) {
+            $linhas = (array) $servico->formStateForOpportunity($edital)['respostas'];
+
+            $this->assertSame([
+                ['grupo' => 'Contemplados em ampla concorrência', 'quantidade' => null],
+                ['grupo' => 'Contemplados em cotas para pessoas negras', 'quantidade' => null],
+                ['grupo' => 'Contemplados em cotas para pessoas indígenas', 'quantidade' => null],
+                ['grupo' => 'Contemplados em cotas para pessoas com deficiência', 'quantidade' => null],
+                ['grupo' => 'Contemplados em cotas para outros grupos', 'quantidade' => null],
+            ], $linhas[2984] ?? null);
+        });
+    }
+
     public function testEspelhosMostramODadoDoEditalForaDasRespostas(): void
     {
         $edital = $this->editalComTipo('TCC Pontos de Cultura', str_repeat('a', 700));
