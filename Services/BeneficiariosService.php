@@ -111,6 +111,7 @@ class BeneficiariosService
         $equivalencias = $this->dePara->equivalencias((int) $raiz->id, $this->planilha['modelo']);
         $faixas = new FaixasDoEdital($raiz->registrationRanges);
         $inscricoes = $this->inscricoesPorNumero($raiz, $campos, $contempladas);
+        $recusas = (new ResultadoService())->recusasDeCelula((int) $raiz->id)['porInscricao'];
 
         $linhas = [];
         foreach ($contempladas as $contemplada) {
@@ -122,7 +123,8 @@ class BeneficiariosService
                 $daFonte[$coluna['coluna']] = $this->semDocumentoDeOutroTipo($coluna['tipo'], $valor);
             }
 
-            $linhas[] = $this->linha($contemplada, $this->ancora($raiz, $contemplada, $porFase), $daFonte, $equivalencias);
+            $linha = $this->linha($contemplada, $this->ancora($raiz, $contemplada, $porFase), $daFonte, $equivalencias);
+            $linhas[] = $linha + ['recusas' => $recusas[$linha['number']] ?? []];
         }
 
         return $linhas;
@@ -148,6 +150,7 @@ class BeneficiariosService
         $porFase = $this->inscricoesPorNumero($raiz, [], [$contemplada])[$contemplada->number] ?? [];
         $ancora = $this->ancora($raiz, $contemplada, $porFase);
         $this->gravaOverride($ancora, $this->celulasAceitas($celulas, $this->override($ancora)));
+        (new ResultadoService())->marcaCelulasAlteradas((int) $raiz->id, (string) $contemplada->number, array_map('strval', array_keys($celulas)));
 
         return $this->montar($raiz, [$contemplada])[0];
     }

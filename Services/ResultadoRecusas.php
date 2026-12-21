@@ -93,6 +93,7 @@ final class ResultadoRecusas
 
     private static function deLinhas(array $inconsistencias, array $planilha): self
     {
+        $legiveis = array_filter($inconsistencias, is_array(...));
         $itens = array_map(function (array $inconsistencia) use ($planilha) {
             $limpa = self::semValorRecebido($inconsistencia);
             $indice = $limpa['indice'] ?? null;
@@ -102,13 +103,17 @@ final class ResultadoRecusas
                 'tipo' => 'linha',
                 'indice' => $indice,
                 'inscricao' => $planilha['inscricoes'][$indice] ?? null,
+                'chave' => $coluna,
                 'coluna' => $planilha['colunas'][$coluna] ?? $coluna,
                 'regra' => $limpa['regra'] ?? null,
                 'descricao' => $limpa['descricao'],
             ];
-        }, self::ateOTeto(array_filter($inconsistencias, is_array(...))));
+        }, self::ateOTeto($legiveis));
 
-        return new self(i::__('O CultBR encontrou inconsistências na planilha de contemplados, e nenhuma linha foi salva.'), $itens);
+        return new self(
+            i::__('O CultBR encontrou inconsistências na planilha de contemplados, e nenhuma linha foi salva.'),
+            $itens,
+        );
     }
 
     private static function deDetalhe(array $detalhe, FormularioEstrutura $leitura): self

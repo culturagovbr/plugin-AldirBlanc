@@ -102,7 +102,7 @@ class ResultadoRecusasTest extends TestCase
 
         foreach ($this->respostaDaConecta($resposta)['inconsistencias'] as $indice => $inconsistencia) {
             $this->assertSame(
-                ['tipo', 'indice', 'inscricao', 'coluna', 'regra', 'descricao'],
+                ['tipo', 'indice', 'inscricao', 'chave', 'coluna', 'regra', 'descricao'],
                 array_keys($recusas->itens[$indice]),
             );
             $this->assertSame($inconsistencia['coluna'], $recusas->itens[$indice]['coluna']);
@@ -214,6 +214,16 @@ class ResultadoRecusasTest extends TestCase
             'questões' => ['{"errors": ["x", {"field": "questao:1", "message": "m"}]}'],
             'linhas' => ['{"inconsistencias": ["x", {"indice": 0, "coluna": "c", "descricao": "d"}]}'],
         ];
+    }
+
+    public function testLinhaRecusadaGuardaAChaveDaColuna(): void
+    {
+        $recusas = ResultadoRecusas::daResposta(422, $this->corpoDaConecta('recusa-422-linhas-invalidas'), null, [
+            'inscricoes' => ['on-1', 'on-2'],
+            'colunas' => ['cpf' => 'CPF'],
+        ]);
+
+        $this->assertSame(['cpf', 'CPF'], [$recusas->itens[0]['chave'], $recusas->itens[0]['coluna']]);
     }
 
     public function testListaDeRecusasTemTeto(): void

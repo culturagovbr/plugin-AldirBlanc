@@ -3,9 +3,11 @@
 namespace Tests\AldirBlanc;
 
 use AldirBlanc\Controller;
+use AldirBlanc\Enum\EnvioSituacao;
 use AldirBlanc\Services\BeneficiariosService;
 use AldirBlanc\Services\LinhasBeneficiariosService;
 use AldirBlanc\Services\ResultadoDeParaService;
+use AldirBlanc\Services\ResultadoService;
 use MapasCulturais\Entities\Opportunity;
 use MapasCulturais\Entities\Registration;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -295,6 +297,56 @@ class BeneficiariosServiceTest extends TestCase
         $this->assertSame(['Benzedeiros', 'Vazanteiros'], $this->celula($service->pagina($raiz, 0, 20)['linhas'][0], 'povos_comunidades_tradicionais'));
         $this->assertArrayNotHasKey('povos_comunidades_tradicionais', $linha['pendencias']);
         $this->assertNull($this->celula($linha, 'raca_etnia'), 'lista só entra na coluna de vários valores');
+    }
+
+    private function recusaCelulas(Opportunity $raiz, string $number, array $colunas): void
+    {
+        $recusas = array_map(fn(string $coluna) => ['tipo' => 'linha', 'indice' => 0, 'inscricao' => $number, 'chave' => $coluna, 'coluna' => $coluna, 'regra' => null, 'descricao' => "{$coluna} recusada"], $colunas);
+        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusas' => $recusas]);
+    }
+
+    public function testCelulaRecusadaVemMarcadaNaLinhaDaInscricao(): void
+    {
+        [$raiz, $fase] = $this->editalComCategorias();
+        $recusada = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        $outra = $this->contempladaComDocumento($raiz, $fase, '529.982.247-25');
+        $this->recusaCelulas($raiz, (string) $recusada->number, ['cpf', 'cota']);
+
+        $linhas = $this->linhasPorNumero($raiz);
+
+        $this->assertSame(['cpf' => 'cpf recusada', 'cota' => 'cota recusada'], $linhas[(string) $recusada->number]['recusas']);
+        $this->assertSame([], $linhas[(string) $outra->number]['recusas']);
+    }
+
+    public function testGravarACelulaDesmarcaSoARecusaDela(): void
+    {
+        [$raiz, $fase] = $this->editalComCategorias();
+        $contemplada = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        $this->recusaCelulas($raiz, (string) $contemplada->number, ['cpf', 'cota']);
+
+        $linha = $this->service()->salvarCelulas($raiz, (int) $contemplada->id, ['cota' => 'Outra']);
+
+        $this->assertSame(['cpf' => 'cpf recusada'], $linha['recusas']);
+        $this->assertSame(['cpf' => 'cpf recusada'], $this->linhasPorNumero($raiz)[(string) $contemplada->number]['recusas']);
+    }
+
+    public function testRecusaDaMesmaColunaEmOutraInscricaoSegueMarcada(): void
+    {
+        [$raiz, $fase] = $this->editalComCategorias();
+        $gravada = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        $outra = $this->contempladaComDocumento($raiz, $fase, '529.982.247-25');
+        $this->recusaCelulas($raiz, (string) $gravada->number, ['cota']);
+        $this->recusaCelulas($raiz, (string) $outra->number, ['cota']);
+        $envio = (new ResultadoService())->ultimoEnvio((int) $raiz->id);
+        $recusas = [...$envio['recusas']];
+        $recusas[] = ['tipo' => 'linha', 'indice' => 1, 'inscricao' => (string) $gravada->number, 'chave' => 'cota', 'coluna' => 'cota', 'regra' => null, 'descricao' => 'cota recusada'];
+        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusas' => $recusas]);
+
+        $this->service()->salvarCelulas($raiz, (int) $gravada->id, ['cota' => 'Outra']);
+
+        $linhas = $this->linhasPorNumero($raiz);
+        $this->assertSame([], $linhas[(string) $gravada->number]['recusas']);
+        $this->assertSame(['cota' => 'cota recusada'], $linhas[(string) $outra->number]['recusas']);
     }
 
     public function testOQueOGestorDigitouVenceODadoDaInscricao(): void

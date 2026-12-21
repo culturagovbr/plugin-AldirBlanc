@@ -127,6 +127,18 @@ class ResultadoServiceTest extends TestCase
         );
     }
 
+    public function testSoRecusaDeLinhaDaPlanilhaMarcaCelula(): void
+    {
+        [$raiz] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
+        $this->service()->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, ['recusas' => [
+            ['tipo' => 'questao', 'id_questao' => 60, 'nome' => 'Declaração', 'descricao' => 'Obrigatória'],
+            ['tipo' => 'linha', 'indice' => 7, 'inscricao' => null, 'chave' => 'cpf', 'coluna' => 'CPF', 'regra' => null, 'descricao' => 'CPF inválido'],
+            ['tipo' => 'linha', 'indice' => 0, 'inscricao' => 'on-1', 'chave' => 'cota', 'coluna' => 'Cota', 'regra' => null, 'descricao' => 'Opção inválida'],
+        ]]);
+
+        $this->assertSame(['on-1' => ['cota' => 'Opção inválida']], $this->service()->recusasDeCelula((int) $raiz->id)['porInscricao']);
+    }
+
     public function testIdLocalBastaParaOPublicadoSemLerOCultBr(): void
     {
         [$raiz] = $this->editalComFaseFinalPublicada($this->userDirector->createUser(), 'Subsite Publicado Local');

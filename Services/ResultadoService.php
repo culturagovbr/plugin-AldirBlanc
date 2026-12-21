@@ -287,18 +287,54 @@ class ResultadoService
      */
     public function marcaRecusasAlteradas(int $raizId, array $idsQuestao): void
     {
+        if ($idsQuestao !== []) {
+            $this->marcaAlteradas($raizId, fn(array $recusa) => in_array($recusa['id_questao'] ?? null, $idsQuestao, true));
+        }
+    }
+
+    /**
+     * A recusa da célula deixa de valer quando o gestor a grava de novo.
+     * @param list<string> $colunas as chaves das colunas gravadas
+     */
+    public function marcaCelulasAlteradas(int $raizId, string $inscricao, array $colunas): void
+    {
+        $this->marcaAlteradas($raizId, fn(array $recusa) => self::isRecusaDeCelula($recusa)
+            && $recusa['inscricao'] === $inscricao
+            && in_array($recusa['chave'], $colunas, true));
+    }
+
+    /**
+     * As recusas de célula do último envio que o gestor ainda não alterou.
+     * @return array{porInscricao: array<string, array<string, string>>} motivo por inscrição e coluna
+     */
+    public function recusasDeCelula(int $raizId): array
+    {
+        $gravado = $this->ultimoEnvioGravado($raizId) ?? [];
+        $porInscricao = [];
+
+        foreach ($gravado['recusas'] ?? [] as $recusa) {
+            if (self::isRecusaDeCelula($recusa) && empty($recusa['alterada'])) {
+                $porInscricao[$recusa['inscricao']][$recusa['chave']] = (string) ($recusa['descricao'] ?? '');
+            }
+        }
+
+        return ['porInscricao' => $porInscricao];
+    }
+
+    private static function isRecusaDeCelula(array $recusa): bool
+    {
+        return is_string($recusa['inscricao'] ?? null) && is_string($recusa['chave'] ?? null);
+    }
+
+    private function marcaAlteradas(int $raizId, callable $isAlterada): void
+    {
         $gravado = $this->ultimoEnvioGravado($raizId);
 
-        if ($gravado === null || $idsQuestao === [] || empty($gravado['recusas'])) {
+        if ($gravado === null || empty($gravado['recusas'])) {
             return;
         }
 
-        $recusas = array_map(
-            fn(array $recusa) => in_array($recusa['id_questao'] ?? null, $idsQuestao, true)
-                ? ['alterada' => true] + $recusa
-                : $recusa,
-            $gravado['recusas'],
-        );
+        $recusas = array_map(fn(array $recusa) => $isAlterada($recusa) ? ['alterada' => true] + $recusa : $recusa, $gravado['recusas']);
 
         if ($recusas !== $gravado['recusas']) {
             $this->upsertMeta($raizId, Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_ULTIMO_ENVIO, (string) json_encode(['recusas' => $recusas] + $gravado, JSON_UNESCAPED_UNICODE));

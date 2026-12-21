@@ -3,7 +3,9 @@
 namespace Tests\AldirBlanc;
 
 use AldirBlanc\Controller;
+use AldirBlanc\Enum\EnvioSituacao;
 use AldirBlanc\Exceptions\IntegrationError;
+use AldirBlanc\Services\ResultadoService;
 use AldirBlanc\Services\LinhasBeneficiariosService;
 use Laminas\Diactoros\Response;
 use MapasCulturais\Entities\Opportunity;
@@ -170,6 +172,23 @@ class ControllerResultadoBeneficiariosTest extends TestCase
         $this->assertSame('Parda', $payload['linha']['celulas']['raca_etnia']['valor']);
         $this->assertSame(LinhasBeneficiariosService::FONTE_GESTOR, $payload['linha']['celulas']['raca_etnia']['fonte']);
         $this->assertSame('Parda', $this->getPagina($raiz)['data'][0]['celulas']['raca_etnia']['valor'], 'o valor persiste entre requisições');
+    }
+
+    public function testPostDevolveALinhaSemARecusaDaCelulaGravada(): void
+    {
+        [$raiz, $fase, $owner] = $this->editalComCategorias();
+        $contemplada = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
+        $recusa = ['tipo' => 'linha', 'indice' => 0, 'inscricao' => (string) $contemplada->number, 'regra' => null, 'descricao' => 'Opção inválida'];
+        (new ResultadoService())->persistUltimoEnvio((int) $raiz->id, EnvioSituacao::Recusado, [
+            'recusas' => [['chave' => 'cota', 'coluna' => 'Cota'] + $recusa, ['chave' => 'raca_etnia', 'coluna' => 'Raça'] + $recusa],
+        ]);
+        $this->login($owner);
+
+        $this->assertSame(['cota' => 'Opção inválida', 'raca_etnia' => 'Opção inválida'], $this->getPagina($raiz)['data'][0]['recusas']);
+
+        $payload = $this->postLinha($raiz, ['registrationId' => $contemplada->id, 'celulas' => ['raca_etnia' => 'Parda']]);
+
+        $this->assertSame(['cota' => 'Opção inválida'], $payload['linha']['recusas']);
     }
 
     function testPostApagaACelulaQuandoOValorVemVazio()
