@@ -20,6 +20,8 @@ final class FormularioRespostasValidator
     private const MOEDA_CASAS = 'o valor em reais tem no máximo duas casas decimais';
     private const TIPOS_DE_COLUNA = ['text', 'number', 'currency', 'dropdown', 'escolha_unica'];
 
+    private const REGRAS_DE_VALIDACAO = ['DATA_MINIMA', 'DATA_MAXIMA'];
+
     private const FORMATOS_DE_DATA = ['Y-m-d'];
     private const FORMATOS_DE_DATA_COM_HORA = ['Y-m-d', 'Y-m-d\TH:i', 'Y-m-d\TH:i:s'];
 
@@ -163,6 +165,11 @@ final class FormularioRespostasValidator
 
         if (!in_array($questao['tipo_questao'], self::TIPOS_COM_RESPOSTA, true)) {
             return self::TIPO_NAO_SUPORTADO;
+        }
+
+        $regras = array_diff(array_column($questao['config']['regrasValidacao'] ?? [], 'tipoRegra'), self::REGRAS_DE_VALIDACAO);
+        if ($regras !== []) {
+            return 'regra de validação não suportada: ' . implode(', ', $regras);
         }
 
         $tabela = FormularioTabela::daQuestao($questao);

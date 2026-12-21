@@ -576,6 +576,7 @@ class FormularioRespostasValidatorTest extends TestCase
             'máscara da configuração' => [['tipo_questao' => 'texto', 'config' => ['padraoValidacao' => 'telefone']], 'máscara não reconhecida: telefone'],
             'máscara do complemento' => [['tipo_questao' => 'radio', 'opcao' => ['itens' => [$complemento]]], 'máscara não reconhecida: telefone'],
             'máscara da coluna' => [['tipo_questao' => 'Tabela Dinâmica', 'config' => ['columns' => [['key' => 'a', 'type' => 'text', 'mask' => 'telefone']]]], 'máscara não reconhecida: telefone'],
+            'regra de validação' => [['tipo_questao' => 'texto', 'config' => ['regrasValidacao' => [['tipoRegra' => 'CPF_VALIDO', 'valor' => null]]]], 'regra de validação não suportada: CPF_VALIDO'],
             'tipo da coluna' => [['tipo_questao' => 'tabela', 'config' => ['tabela' => ['colunas' => [['id' => 'a', 'tipo' => 'mapa']]]]], 'tipo de coluna não suportado: mapa'],
             'fórmula que não é multiplicação' => [self::tabelaCalculada(['tipo' => 'soma', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'valor']]]), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
             'multiplicação de três colunas' => [self::tabelaCalculada(['tipo' => 'multiplicacao', 'operandos' => [['coluna' => 'vagas'], ['coluna' => 'valor'], ['coluna' => 'vagas']]]), 'coluna calculada não suportada: Total (só a multiplicação de duas colunas)'],
