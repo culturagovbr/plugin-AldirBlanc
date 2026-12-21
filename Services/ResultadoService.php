@@ -15,6 +15,7 @@ use AldirBlanc\Plugin;
 use MapasCulturais\App;
 use MapasCulturais\i;
 use MapasCulturais\Entities\Opportunity;
+use MapasCulturais\Entities\Registration;
 
 /**
  * Régua e payload do envio de resultado: a fase final publicada decide, a raiz identifica no PAR.
@@ -250,12 +251,21 @@ class ResultadoService
         return i::__('Há contemplados com pendência na planilha. Resolva na lista de beneficiários e envie de novo.');
     }
 
-    /** Contempladas com pendência na planilha; zero quando o edital não manda planilha. */
+    /** Contempladas com pendência na planilha; zero sem planilha ou acima do teto, quando quem confere é o job. */
     public function totalPendentesDaPlanilha(Opportunity $raiz): int
     {
+        if ($this->totalContempladas($raiz) > (int) Plugin::getInstance()->config['integration']['contempladasConferidasNoPedido']) {
+            return 0;
+        }
+
         $planilha = (new ModeloPlanilhaService())->daOportunidade((int) $raiz->id);
 
         return ($planilha['possui'] ?? null) === true ? (new LinhasDoResultadoService($planilha))->totalPendentes($raiz) : 0;
+    }
+
+    private function totalContempladas(Opportunity $raiz): int
+    {
+        return App::i()->repo('Registration')->count(['opportunity' => $raiz->lastPhase, 'status' => Registration::STATUS_APPROVED]);
     }
 
     /**

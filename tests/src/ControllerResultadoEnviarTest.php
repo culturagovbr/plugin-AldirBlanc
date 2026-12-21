@@ -11,6 +11,7 @@ use AldirBlanc\Services\ResultadoService;
 use Laminas\Diactoros\Response;
 use MapasCulturais\Entities\Job;
 use MapasCulturais\Entities\Opportunity;
+use MapasCulturais\Entities\Registration;
 use MapasCulturais\Exceptions\Halt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Abstract\TestCase;
@@ -246,6 +247,44 @@ class ControllerResultadoEnviarTest extends TestCase
             $this->assertSame(400, $this->app->response->getStatusCode());
             $this->assertSame(['message' => ResultadoService::motivoPlanilhaPendente(), 'totalPendentes' => 2], $payload['data']);
             $this->assertCount(0, $this->jobsDeResultado(), 'com pendência, nada é agendado');
+        });
+    }
+
+    public function testAcimaDoTetoAConferenciaFicaComOJob(): void
+    {
+        $this->comFormularioResultado(function () {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
+            $raiz = $this->cenario('Subsite Enviar Acima Do Teto');
+            $this->contempladaComDocumento($raiz, $raiz->lastPhase, '111.444.777-35');
+            $this->contempladaComDocumento($raiz, $raiz->lastPhase, '390.533.447-05');
+            $this->clearJobQueue();
+
+            $this->comConfigDoPlugin(
+                fn(array $config) => array_replace_recursive($config, ['integration' => ['contempladasConferidasNoPedido' => 1]]),
+                fn() => $this->enviar($raiz),
+            );
+
+            $this->assertSame(200, $this->app->response->getStatusCode());
+            $this->assertCount(1, $this->jobsDeResultado());
+        });
+    }
+
+    public function testNoTetoOCliqueAindaConfere(): void
+    {
+        $this->comFormularioResultado(function () {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
+            $raiz = $this->cenario('Subsite Enviar No Teto');
+            $this->contempladaComDocumento($raiz, $raiz->lastPhase, '111.444.777-35');
+            $this->mudaStatus($this->contempladaComDocumento($raiz, $raiz->lastPhase, '390.533.447-05'), Registration::STATUS_NOTAPPROVED);
+            $this->clearJobQueue();
+
+            $this->comConfigDoPlugin(
+                fn(array $config) => array_replace_recursive($config, ['integration' => ['contempladasConferidasNoPedido' => 1]]),
+                fn() => $this->enviar($raiz),
+            );
+
+            $this->assertSame(400, $this->app->response->getStatusCode());
+            $this->assertCount(0, $this->jobsDeResultado());
         });
     }
 

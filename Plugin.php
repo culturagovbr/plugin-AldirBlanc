@@ -72,6 +72,7 @@ class Plugin extends \MapasCulturais\Plugin
                 'formularioCacheTTL' => env('ALDIRBLANC_FORMULARIO_CACHE_TTL', 900),
                 'delayJob' => env('ALDIRBLANC_INTEGRATION_DELAY_JOB', '+10 seconds'),
                 'retryDelayJob' => env('ALDIRBLANC_INTEGRATION_RETRY_DELAY_JOB', '+15 seconds'),
+                'contempladasConferidasNoPedido' => env('ALDIRBLANC_CONTEMPLADAS_CONFERIDAS_NO_PEDIDO', 2000),
             ]
         ];
 
