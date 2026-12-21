@@ -105,6 +105,7 @@ class ModeloPlanilhaService
             'obrigatoriedade' => (string) ($campo['obrigatoriedade'] ?? ''),
             'condicao' => $campo['condicao'] ?? null,
             'opcoes' => $campo['opcoes'] ?? null,
+            'separador' => $campo['separador'] ?? null,
             'observacao' => $campo['observacao'] ?? null,
         ];
     }

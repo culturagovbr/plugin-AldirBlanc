@@ -40,7 +40,7 @@ class ModeloPlanilhaServiceTest extends TestCase
                 'possui_planilha' => true, 'modelo' => 'tec', 'nome_modelo' => 'TEC', 'campos' => [['coluna' => 'cpf', 'tipo' => 'cpf']],
             ];
             $esperado = ['possui' => true, 'motivo' => null, 'modelo' => 'tec', 'nomeModelo' => 'TEC', 'colunas' => [
-                ['coluna' => 'cpf', 'nome' => 'cpf', 'tipo' => 'cpf', 'obrigatoriedade' => '', 'condicao' => null, 'opcoes' => null, 'observacao' => null],
+                ['coluna' => 'cpf', 'nome' => 'cpf', 'tipo' => 'cpf', 'obrigatoriedade' => '', 'condicao' => null, 'opcoes' => null, 'separador' => null, 'observacao' => null],
             ]];
 
             $this->assertSame($esperado, $servico->doEdital($edital));
@@ -59,9 +59,20 @@ class ModeloPlanilhaServiceTest extends TestCase
             $this->assertCount(10, $colunas);
             $this->assertSame([
                 'coluna' => 'cnpj', 'nome' => 'CNPJ', 'tipo' => 'cnpj', 'obrigatoriedade' => 'condicional',
-                'condicao' => 'Em caso de pessoa jurídica ou MEI', 'opcoes' => null, 'observacao' => 'Validar CNPJ',
+                'condicao' => 'Em caso de pessoa jurídica ou MEI', 'opcoes' => null, 'separador' => null, 'observacao' => 'Validar CNPJ',
             ], $colunas[1]);
             $this->assertSame(['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena'], $colunas[4]['opcoes']);
+        });
+    }
+
+    public function testColunaDeVariosValoresTrazOSeparador(): void
+    {
+        $this->comServico(0, function (ModeloPlanilhaService $servico, int $edital) {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
+
+            $povos = array_column($servico->doEdital($edital)['colunas'], null, 'coluna')['povos_comunidades_tradicionais'];
+
+            $this->assertSame(['lista_multipla', '|'], [$povos['tipo'], $povos['separador']]);
         });
     }
 
