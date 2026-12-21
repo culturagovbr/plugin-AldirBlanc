@@ -282,6 +282,19 @@ class FormularioResultadoServiceTest extends TestCase
         });
     }
 
+    public function testEditalNoParSemFormularioNaoLeAPlanilhaParaOEnvio(): void
+    {
+        $edital = $this->app->repo('Opportunity')->find($this->editalNoPar());
+
+        $this->comServico(0, function (FormularioResultadoService $servico) use ($edital) {
+            FakeIntegrationProvider::$aoBuscarTipoAcao = fn() => 9104;
+            FakeIntegrationProvider::$aoBuscarFormulario = fn() => null;
+
+            $this->assertFalse($servico->isEnvioLiberado($edital));
+            $this->assertSame([], FakeIntegrationProvider::$modelosBuscados);
+        });
+    }
+
     public function testEstruturaDoEnvioVemDaOrigemERegravaOCache(): void
     {
         $editalId = $this->novoEditalId();
@@ -362,10 +375,28 @@ class FormularioResultadoServiceTest extends TestCase
             $this->assertTrue($servico->isEnvioLiberado($edital));
 
             FakeIntegrationProvider::$aoBuscarModelo = fn() => throw IntegrationError::transport('Connection timed out', 28);
+            $outroPedido = new FormularioResultadoService();
 
-            $this->assertFalse($servico->formStateForOpportunity($edital)['planilha']['possui'], 'a tela segue com o guardado');
-            $this->assertFalse($servico->isEnvioLiberado($edital));
-            $this->assertCount(1, $servico->impedimentosDoEnvio($edital)['bloqueios']);
+            $this->assertFalse($outroPedido->formStateForOpportunity($edital)['planilha']['possui'], 'a tela segue com o guardado');
+            $this->assertFalse($outroPedido->isEnvioLiberado($edital));
+            $this->assertCount(1, $outroPedido->impedimentosDoEnvio($edital)['bloqueios']);
+        });
+    }
+
+    public function testLiberacaoEImpedimentosDoMesmoPedidoLeemAOrigemUmaVez(): void
+    {
+        $edital = $this->app->repo('Opportunity')->find($this->editalNoPar());
+
+        $this->comServico(300, function (FormularioResultadoService $servico) use ($edital) {
+            FakeIntegrationProvider::$aoBuscarTipoAcao = fn() => 9104;
+            FakeIntegrationProvider::$aoBuscarFormulario = fn() => ['id_formulario_versao' => 1];
+
+            $servico->isEnvioLiberado($edital);
+            $servico->impedimentosDoEnvio($edital);
+            $servico->isEnvioLiberado($edital);
+
+            $this->assertCount(1, FakeIntegrationProvider::$formulariosBuscados);
+            $this->assertCount(1, FakeIntegrationProvider::$modelosBuscados);
         });
     }
 

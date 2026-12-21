@@ -71,6 +71,9 @@ class FormularioResultadoService
     /** @var array<int, array<int, mixed>> memoização por request: o save e o estado reusam o mesmo cálculo */
     private array $automaticasPorRaiz = [];
 
+    /** @var array<int, array{0: ?array, 1: ?array}> estrutura e modelo de planilha relidos da origem para o envio */
+    private array $leiturasDoEnvio = [];
+
     private ComissaoAvaliadora $comissao;
 
     public function __construct()
@@ -599,11 +602,21 @@ class FormularioResultadoService
      */
     public function impedimentosDoEnvio(Opportunity $raiz): array
     {
-        return $this->impedimentos(
-            $raiz,
-            $this->formStructureForEnvio((int) $raiz->id),
-            (new ModeloPlanilhaService())->daOportunidade((int) $raiz->id, isEnvio: true),
-        );
+        return $this->impedimentos($raiz, ...$this->leituraDoEnvio($raiz));
+    }
+
+    /** Uma leitura da origem por instância: a recusa e a liberação do mesmo pedido olham o mesmo dado. */
+    private function leituraDoEnvio(Opportunity $raiz): array
+    {
+        $raizId = (int) $raiz->id;
+
+        if (!isset($this->leiturasDoEnvio[$raizId])) {
+            $estrutura = $this->formStructureForEnvio($raizId);
+            $planilha = $estrutura === null ? null : (new ModeloPlanilhaService())->daOportunidade($raizId, isEnvio: true);
+            $this->leiturasDoEnvio[$raizId] = [$estrutura, $planilha];
+        }
+
+        return $this->leiturasDoEnvio[$raizId];
     }
 
     private function impedimentos(Opportunity $raiz, ?array $estrutura, ?array $planilha): array
@@ -692,15 +705,9 @@ class FormularioResultadoService
     /** Nada impede o envio? Independe de já haver envio — vale para retificações. */
     public function isEnvioLiberado(Opportunity $raiz): bool
     {
-        $estrutura = $this->formStructureForEnvio((int) $raiz->id);
+        [$estrutura, $planilha] = $this->leituraDoEnvio($raiz);
 
-        if ($estrutura === null) {
-            return false;
-        }
-
-        $planilha = (new ModeloPlanilhaService())->daOportunidade((int) $raiz->id, isEnvio: true);
-
-        return $this->impedimentos($raiz, $estrutura, $planilha) === self::SEM_IMPEDIMENTOS;
+        return $estrutura !== null && $this->impedimentos($raiz, $estrutura, $planilha) === self::SEM_IMPEDIMENTOS;
     }
 
     /** Falta alguma resposta? Não olha a planilha, que o envio confere por conta própria. */
