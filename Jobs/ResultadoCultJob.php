@@ -88,7 +88,7 @@ class ResultadoCultJob extends JobType
 		if ($falha === null && is_array($conteudo) && $conteudo['totalPendentes'] > 0) {
 			$app->log->info("ResultadoCultJob: edital {$raizId} - contemplados com pendência na planilha - nada enviado");
 			$service->persistUltimoEnvio($raizId, EnvioSituacao::NaoEnviado, [
-				'mensagem' => i::__('Há contemplados com pendência na planilha. Resolva na lista de beneficiários e envie de novo.'),
+				'mensagem' => ResultadoService::motivoPlanilhaPendente(),
 				'recusas' => $conteudo['pendentes'],
 				'totalPendentes' => $conteudo['totalPendentes'],
 			]);

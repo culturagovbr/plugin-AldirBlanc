@@ -52,6 +52,18 @@ class LinhasDoResultadoService
         return $montado;
     }
 
+    /** Quantas contempladas ainda têm pendência, sem montar as linhas do envio. */
+    public function totalPendentes(Opportunity $raiz): int
+    {
+        $total = 0;
+
+        $this->beneficiarios->emLotes($raiz, self::TAMANHO_DO_LOTE, function (array $lote) use (&$total) {
+            $total += count(array_filter($lote, fn(array $linha) => $linha['pendencias'] !== []));
+        });
+
+        return $total;
+    }
+
     private function comPronta(array $montado, array $linha): array
     {
         if ($montado['totalPendentes'] === 0) {

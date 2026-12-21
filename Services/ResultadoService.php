@@ -245,6 +245,19 @@ class ResultadoService
         return i::__('O último pedido de envio não saiu no prazo e foi cancelado. Nada foi enviado; peça o envio de novo.');
     }
 
+    public static function motivoPlanilhaPendente(): string
+    {
+        return i::__('Há contemplados com pendência na planilha. Resolva na lista de beneficiários e envie de novo.');
+    }
+
+    /** Contempladas com pendência na planilha; zero quando o edital não manda planilha. */
+    public function totalPendentesDaPlanilha(Opportunity $raiz): int
+    {
+        $planilha = (new ModeloPlanilhaService())->daOportunidade((int) $raiz->id);
+
+        return ($planilha['possui'] ?? null) === true ? (new LinhasDoResultadoService($planilha))->totalPendentes($raiz) : 0;
+    }
+
     /**
      * Envio que saiu e ficou sem desfecho, a conferir na origem antes de qualquer outro.
      * @return array{idsAntes: list<int>, hash: string, tipo: int, em: string}|null

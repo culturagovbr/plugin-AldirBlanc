@@ -466,6 +466,12 @@ class Controller extends \MapasCulturais\Controllers\EntityController
             return;
         }
 
+        $totalPendentes = $service->totalPendentesDaPlanilha($raiz);
+        if ($totalPendentes > 0) {
+            $this->errorJson(['message' => ResultadoService::motivoPlanilhaPendente(), 'totalPendentes' => $totalPendentes], 400);
+            return;
+        }
+
         $service->enqueueResultadoSync($raiz);
 
         $this->json(['enfileirado' => true]);

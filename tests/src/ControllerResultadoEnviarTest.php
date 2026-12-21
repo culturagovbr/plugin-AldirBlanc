@@ -231,12 +231,30 @@ class ControllerResultadoEnviarTest extends TestCase
         ];
     }
 
-    public function testPendenciaDaPlanilhaNaoImpedeOPedido(): void
+    public function testPendenciaDaPlanilhaRecusaOPedidoComOTotal(): void
     {
         $this->comFormularioResultado(function () {
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
-            $raiz = $this->cenario('Subsite Enviar Com Modelo');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
+            $raiz = $this->cenario('Subsite Enviar Com Pendentes');
+            $this->contempladaCompleta($raiz, $raiz->lastPhase);
             $this->contempladaComDocumento($raiz, $raiz->lastPhase, '111.444.777-35');
+            $this->contempladaComDocumento($raiz, $raiz->lastPhase, '390.533.447-05');
+            $this->clearJobQueue();
+
+            $payload = $this->enviar($raiz);
+
+            $this->assertSame(400, $this->app->response->getStatusCode());
+            $this->assertSame(['message' => ResultadoService::motivoPlanilhaPendente(), 'totalPendentes' => 2], $payload['data']);
+            $this->assertCount(0, $this->jobsDeResultado(), 'com pendência, nada é agendado');
+        });
+    }
+
+    public function testPlanilhaSemPendenciaEnfileira(): void
+    {
+        $this->comFormularioResultado(function () {
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
+            $raiz = $this->cenario('Subsite Enviar Planilha Completa');
+            $this->contempladaCompleta($raiz, $raiz->lastPhase);
             $this->clearJobQueue();
 
             $this->enviar($raiz);
