@@ -46,6 +46,33 @@ class FormularioRegrasTest extends TestCase
         ];
     }
 
+    #[DataProvider('planilhasDa11')]
+    public function testPlanilhaDa11PelaFormaDeExecucao(int $idQuestao, array $respostas, bool $visivel): void
+    {
+        $estrutura = new FormularioEstrutura($this->respostaDaConecta('estrutura-tipo-1-versao-685'));
+
+        $this->assertSame($visivel, (new FormularioRegras($estrutura))->isVisivel($estrutura->questoes()[$idQuestao], $respostas));
+    }
+
+    public static function planilhasDa11(): array
+    {
+        return [
+            'in com a forma da lista' => [2077, [2186 => 'fe_fomento'], true],
+            'in com a forma fora da lista' => [2077, [2186 => 'fe_bolsa'], false],
+            'in com complemento casa pelo id' => [2077, [2186 => ['id' => 'fe_outros', 'complemento' => 'x']], true],
+            'in com o espelho sem valor' => [2077, [], false],
+            'bolsa com o espelho sem valor' => [2966, [], false],
+            'prêmio com o espelho sem valor' => [2967, [], false],
+        ];
+    }
+
+    public function testInComValorQueNaoELista(): void
+    {
+        [$estrutura, $questao] = $this->comRegras([$this->regra('a', 'in')]);
+
+        $this->assertFalse((new FormularioRegras($estrutura))->isVisivel($questao, [1 => 'a']));
+    }
+
     public function testOpcaoComComplementoCasaPeloId(): void
     {
         [$estrutura, $questao] = $this->comRegras([$this->regra('a')]);

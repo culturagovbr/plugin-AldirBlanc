@@ -9,6 +9,7 @@ final class FormularioRegras
     private const EFEITO = ['mostrar' => true];
     private const IGUAL = 'eq';
     private const CONTEM = 'includes';
+    private const PERTENCE = 'in';
 
     public function __construct(private readonly FormularioEstrutura $estrutura)
     {
@@ -41,7 +42,7 @@ final class FormularioRegras
     {
         return ($regra['tipo'] ?? null) === self::TIPO
             && ($regra['efeito'] ?? null) === self::EFEITO
-            && in_array($regra['quando']['operador'] ?? null, [self::IGUAL, self::CONTEM], true)
+            && in_array($regra['quando']['operador'] ?? null, [self::IGUAL, self::CONTEM, self::PERTENCE], true)
             && $this->fonte($regra) !== null;
     }
 
@@ -55,11 +56,11 @@ final class FormularioRegras
         $resposta = $respostas[$this->fonte($regra)['id_questao']] ?? null;
         $esperado = $regra['quando']['valor'] ?? null;
 
-        if ($regra['quando']['operador'] === self::IGUAL) {
-            return self::marcado($resposta) === $esperado;
-        }
-
-        return is_array($resposta) && in_array($esperado, array_map(self::marcado(...), $resposta), true);
+        return match ($regra['quando']['operador']) {
+            self::IGUAL => self::marcado($resposta) === $esperado,
+            self::PERTENCE => is_array($esperado) && in_array(self::marcado($resposta), $esperado, true),
+            self::CONTEM => is_array($resposta) && in_array($esperado, array_map(self::marcado(...), $resposta), true),
+        };
     }
 
     /** A opção com complemento é gravada como {id, complemento}; as demais, pelo valor. */
