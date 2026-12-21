@@ -17,6 +17,7 @@ final class FormularioRespostasValidator
     ];
 
     private const MOEDA_NEGATIVA = 'o valor em reais não pode ser negativo';
+    private const MOEDA_CASAS = 'o valor em reais tem no máximo duas casas decimais';
     private const TIPOS_DE_COLUNA = ['text', 'number', 'currency', 'dropdown', 'escolha_unica'];
 
     private const FORMATOS_DE_DATA = ['Y-m-d'];
@@ -231,7 +232,11 @@ final class FormularioRespostasValidator
     /** Sem mínimo declarado, moeda não aceita negativo: a Conecta MinC o publica. */
     private function confereMoeda(mixed $valor, mixed $minimo): ?FormularioVeredito
     {
-        return $minimo === null && (float) $valor < 0 ? FormularioVeredito::invalida(self::MOEDA_NEGATIVA) : null;
+        if ($minimo === null && (float) $valor < 0) {
+            return FormularioVeredito::invalida(self::MOEDA_NEGATIVA);
+        }
+
+        return preg_match('/\.\d{3}/', (string) $valor) ? FormularioVeredito::invalida(self::MOEDA_CASAS) : null;
     }
 
     private function confereNumero(mixed $valor, mixed $minimo, mixed $maximo): ?FormularioVeredito
