@@ -54,6 +54,35 @@ trait BuildsPublishedFinalPhase
         return $raiz;
     }
 
+    /** Avaliador na comissão da fase, com nome completo e CPF no perfil. */
+    protected function avaliadorNoEdital(Opportunity $fase, string $comissao, string $nomeCompleto, string $cpf, int $status = \MapasCulturais\Entities\EvaluationMethodConfigurationAgentRelation::STATUS_ACTIVE): \MapasCulturais\Entities\Agent
+    {
+        $this->app->disableAccessControl();
+
+        $configuracao = $fase->evaluationMethodConfiguration;
+
+        if (!$configuracao) {
+            $configuracao = new \MapasCulturais\Entities\EvaluationMethodConfiguration();
+            $configuracao->opportunity = $fase;
+            $configuracao->type = 'simple';
+            $configuracao->save(true);
+            $fase->refresh();
+        }
+
+        $agente = $this->userDirector->createUser()->profile;
+        $agente->nomeCompleto = $nomeCompleto;
+        $agente->cpf = $cpf;
+        $agente->save(true);
+
+        $relacao = $configuracao->createAgentRelation($agente, $comissao);
+        $relacao->status = $status;
+        $relacao->save(true);
+
+        $this->app->enableAccessControl();
+
+        return $agente;
+    }
+
     /** A fase final já nasce com a raiz (OpportunityPhases): criar outra deixaria duas isLastPhase. */
     protected function faseFinal(Opportunity $raiz, bool $publicada = true, ?\DateTime $publicadaEm = new \DateTime('2026-10-10 12:00:00')): Opportunity
     {

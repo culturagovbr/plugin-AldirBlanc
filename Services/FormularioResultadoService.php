@@ -71,6 +71,13 @@ class FormularioResultadoService
     /** @var array<int, array<int, mixed>> memoização por request: o save e o estado reusam o mesmo cálculo */
     private array $automaticasPorRaiz = [];
 
+    private ComissaoAvaliadora $comissao;
+
+    public function __construct()
+    {
+        $this->comissao = new ComissaoAvaliadora();
+    }
+
     /** Estrutura do formulário do edital, ou null quando ele não tem formulário de resultado no PAR. */
     public function formStructureForOpportunity(int $opportunityId): ?array
     {
@@ -214,7 +221,7 @@ class FormularioResultadoService
     {
         $estrutura = $this->formStructureForOpportunity((int) $raiz->id);
         $anexos = $estrutura === null ? null : new ResultadoAnexosService($raiz, $estrutura);
-        $respostas = $this->savedRespostas((int) $raiz->id, $estrutura) + $this->respostasSugeridas($raiz, $estrutura);
+        $respostas = $this->comComissaoDaConfiguracao($raiz, $estrutura, $this->savedRespostas((int) $raiz->id, $estrutura) + $this->respostasSugeridas($raiz, $estrutura));
         $automaticas = $this->respostasAutomaticas($raiz, $estrutura);
         $planilha = (new ModeloPlanilhaService())->daOportunidade((int) $raiz->id);
         $impedimentos = $this->impedimentos($raiz, $estrutura, $planilha);
@@ -817,6 +824,18 @@ class FormularioResultadoService
             + $anexos->porQuestao()
             + array_diff_key($this->savedRespostas((int) $raiz->id, $estrutura), $anexos->documentos())
             + $this->respostasSugeridas($raiz, $estrutura);
+    }
+
+    /** A tabela da comissão é sempre a configuração do edital; da resposta fica só o vínculo. */
+    private function comComissaoDaConfiguracao(Opportunity $raiz, ?array $estrutura, array $respostas): array
+    {
+        foreach ((new FormularioEstrutura($estrutura))->questoes() as $id => $questao) {
+            if (ComissaoAvaliadora::isComissao($questao)) {
+                $respostas[$id] = $this->comissao->linhas($raiz, $questao, $respostas[$id] ?? null);
+            }
+        }
+
+        return $respostas;
     }
 
     /**

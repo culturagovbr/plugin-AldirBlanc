@@ -10,6 +10,7 @@ use AldirBlanc\Services\FormularioTabela;
 use AldirBlanc\Services\ResultadoRecusas;
 use AldirBlanc\Services\ResultadoService;
 use Laminas\Diactoros\Response;
+use MapasCulturais\Entities\EvaluationMethodConfigurationAgentRelation;
 use MapasCulturais\Entities\Opportunity;
 use MapasCulturais\Entities\Registration;
 use MapasCulturais\Entities\User;
@@ -336,6 +337,114 @@ class ControllerResultadoFormularioTest extends TestCase
 
             $respondido = $this->postRespostas($raiz, [52 => 777]);
             $this->assertSame(777, $respondido['respostas']['52']);
+        });
+    }
+
+    public static function formasDaComissao(): array
+    {
+        return [
+            '2.1, tabela' => [[
+                'tipo_questao' => 'tabela',
+                'tag' => 'informacao_comissao_avaliadora_resultado_2_1',
+                'config' => ['tabela' => ['minLinhas' => 1, 'colunas' => [
+                    ['id' => 'nome', 'nome' => 'Nome', 'tipo' => 'text', 'obrigatoria' => true, 'maxCaracteres' => 120],
+                    ['id' => 'cpf', 'nome' => 'CPF', 'tipo' => 'text', 'obrigatoria' => true, 'maxCaracteres' => 14],
+                    ['id' => 'vinculo', 'nome' => 'Vínculo', 'tipo' => 'escolha_unica', 'obrigatoria' => true, 'opcoes' => ['contratado', 'servidor público', 'voluntário']],
+                    ['id' => 'categoria_grupo', 'nome' => 'Categoria', 'tipo' => 'text', 'obrigatoria' => true, 'maxCaracteres' => 120],
+                ]]],
+            ], ['nome', 'cpf', 'vinculo', 'categoria_grupo']],
+            '2.3, Tabela Dinâmica' => [[
+                'tipo_questao' => 'Tabela Dinâmica',
+                'tag' => 'tabela_comissao_avaliadora_2_3',
+                'config' => ['minRows' => 1, 'columns' => [
+                    ['key' => 'nome_integrante', 'label' => 'Nome', 'type' => 'text', 'required' => true, 'max' => 120],
+                    ['key' => 'cpf_integrante', 'label' => 'CPF', 'type' => 'text', 'required' => true, 'max' => 14],
+                    ['key' => 'vinculo', 'label' => 'Vínculo', 'type' => 'dropdown', 'required' => true, 'dropdownOptions' => ['values' => ['contratado', 'servidor público', 'voluntário']]],
+                    ['key' => 'categorias_grupos_avaliadas', 'label' => 'Categoria', 'type' => 'text', 'required' => true, 'max' => 120],
+                ]],
+            ], ['nome_integrante', 'cpf_integrante', 'vinculo', 'categorias_grupos_avaliadas']],
+        ];
+    }
+
+    private function estruturaDaComissao(array $comissao): array
+    {
+        return $this->estruturaCom([
+            ['id_questao' => 70, 'id_questao_etapa' => 170, 'nome' => 'Comissão avaliadora', 'requerida' => true] + $comissao,
+            ['id_questao' => 60, 'id_questao_etapa' => 160, 'nome' => 'Comentários', 'tipo_questao' => 'texto', 'tag' => 'comentarios', 'requerida' => false],
+            ['id_questao' => 71, 'id_questao_etapa' => 171, 'nome' => 'Comprovantes da comissão', 'tipo_questao' => 'anexo', 'tag' => 'upload_comissao_avaliadora_2_1', 'requerida' => false, 'config' => ['multiplos' => true]],
+        ]);
+    }
+
+    private function linhaDaComissao(array $colunas, string $nome, string $cpf, ?string $vinculo, string $categoria): array
+    {
+        return array_combine($colunas, [$nome, $cpf, $vinculo, $categoria]);
+    }
+
+    #[DataProvider('formasDaComissao')]
+    public function testComissaoAbreComOsAvaliadoresAtivosDeTodasAsFases(array $comissao, array $colunas): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao($comissao), function () use ($colunas) {
+            [$owner, $raiz, $fase] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Inativo da Silva', '39053344705', EvaluationMethodConfigurationAgentRelation::STATUS_DISABLED);
+            $this->avaliadorNoEdital($fase, 'Técnica', 'Fernanda Lima', '529.982.247-25');
+            $antonio = $this->app->repo(EvaluationMethodConfigurationAgentRelation::class)->findOneBy(['group' => 'Sociedade civil', 'status' => 1])->agent;
+            $this->app->disableAccessControl();
+            $fase->evaluationMethodConfiguration->createAgentRelation($antonio, 'Técnica');
+            $this->app->enableAccessControl();
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $linhas = $this->getFormulario($raiz)['respostas']['70'];
+
+            $this->assertSame([
+                $this->linhaDaComissao($colunas, 'Antônio Pereira', '111.444.777-35', null, 'Sociedade civil, Técnica'),
+                $this->linhaDaComissao($colunas, 'Fernanda Lima', '529.982.247-25', null, 'Técnica'),
+            ], $linhas);
+            $this->assertArrayNotHasKey('71', $this->getFormulario($raiz)['respostas'], 'o anexo da comissão não vira tabela');
+        });
+    }
+
+    public function testSemNomeCompletoVaiONomeDoAgente(): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
+            [$owner, $raiz] = $this->cenario();
+            $this->avaliadorNoEdital($raiz, 'Sociedade civil', ' ', '11144477735');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $linha = $this->getFormulario($raiz)['respostas']['70'][0];
+
+            $this->assertNotSame('', $linha['nome']);
+            $this->assertSame($this->app->repo(EvaluationMethodConfigurationAgentRelation::class)->findOneBy(['group' => 'Sociedade civil'])->agent->name, $linha['nome']);
+        });
+    }
+
+    public function testEditalSemAvaliadoresAbreAComissaoVaziaEPendente(): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
+            [, $raiz] = $this->cenario();
+
+            $payload = $this->getFormulario($raiz);
+
+            $this->assertSame([], $payload['respostas']['70']);
+            $this->assertContains(70, array_column($payload['pendencias'], 'id_questao'));
+        });
+    }
+
+    public function testCpfAntigoSemMascaraSaiFormatado(): void
+    {
+        $this->comEstrutura($this->estruturaDaComissao(self::formasDaComissao()['2.1, tabela'][0]), function () {
+            [$owner, $raiz] = $this->cenario();
+            $agente = $this->avaliadorNoEdital($raiz, 'Sociedade civil', 'Antônio Pereira', '11144477735');
+            $this->app->em->getConnection()->executeStatement(
+                "UPDATE agent_meta SET value = '11144477735' WHERE object_id = :id AND key = 'cpf'",
+                ['id' => $agente->id],
+            );
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $this->assertSame('111.444.777-35', $this->getFormulario($raiz)['respostas']['70'][0]['cpf']);
         });
     }
 

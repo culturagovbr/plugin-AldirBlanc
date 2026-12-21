@@ -42,7 +42,7 @@ class ResultadoCultJobTest extends TestCase
         1843 => true,
         2280 => '2026-12-15',
         1845 => 'Cronograma cumprido.',
-        2654 => [['nome' => 'Integrante', 'cpf' => '000.000.000-00', 'vinculo' => 'voluntário', 'categoria_grupo' => 'Todas']],
+        2654 => [['nome' => 'Integrante da Comissão', 'cpf' => '529.982.247-25', 'vinculo' => 'voluntário', 'categoria_grupo' => 'Todas']],
         2081 => ['declaracao_integral'],
     ];
 
@@ -709,6 +709,7 @@ class ResultadoCultJobTest extends TestCase
     function testEnvioSimuladoFechaOLogComoSimuladoESemMetadado()
     {
         [$raiz] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
+        $this->avaliadorNoEdital($raiz, 'Todas', 'Integrante da Comissão', '52998224725');
         $this->gravaMeta((int) $raiz->id, Controller::OPPORTUNITY_META_CULT_BR_RESULTADO_FORM, json_encode([
             'id_formulario' => 109, 'id_formulario_versao' => 541, 'versao' => 12, 'respostas' => self::RESPOSTAS_DA_VERSAO_SIMULADA,
         ]));
