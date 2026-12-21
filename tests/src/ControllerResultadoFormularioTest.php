@@ -286,7 +286,8 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->assertArrayNotHasKey('52', $autos, 'valor repassado não é travado');
             $this->assertSame(400, $payload['respostas']['52'] ?? $payload['respostas'][52], 'valor repassado vem pré-preenchido do cálculo');
             $this->assertSame([], $payload['pendencias'], 'a sugestão conta como resposta');
-            $linhas = $autos['53'] ?? $autos[53];
+            $this->assertArrayNotHasKey('53', $autos, 'a tabela de categorias não é travada');
+            $linhas = $payload['respostas']['53'] ?? $payload['respostas'][53];
             $this->assertSame(['categoria' => 'Música', 'valor_individual' => 200, 'quantidade_contemplados' => 2], $linhas[0]);
             $this->assertSame(['categoria' => 'Teatro', 'valor_individual' => 250, 'quantidade_contemplados' => 0], $linhas[1]);
 
@@ -393,13 +394,12 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->login($owner);
 
             $payload = $this->getFormulario($raiz);
-            $autos = $payload['respostasAutomaticas'];
 
-            $linha = ($autos['53'] ?? $autos[53])[0];
+            $linha = ($payload['respostas']['53'] ?? $payload['respostas'][53])[0];
             $this->assertSame('Música', $linha['categoria']);
             $this->assertNull($linha['valor_individual'], 'categoria sem valor não inventa número');
             $this->assertSame(1, $linha['quantidade_contemplados'], 'a contagem real segue valendo');
-            $this->assertNotContains(53, array_column($payload['pendencias'], 'id_questao'), 'o gestor não preenche a tabela calculada');
+            $this->assertContains(53, array_column($payload['pendencias'], 'id_questao'), 'o valor em branco fica para o gestor');
             $this->assertArrayNotHasKey('52', (array) $payload['respostas'], 'sem valores não há sugestão de total');
         });
     }
@@ -417,9 +417,8 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->login($owner);
 
             $payload = $this->getFormulario($raiz);
-            $autos = $payload['respostasAutomaticas'];
 
-            $linha = ($autos['53'] ?? $autos[53])[0];
+            $linha = ($payload['respostas']['53'] ?? $payload['respostas'][53])[0];
             $this->assertSame(0, $linha['quantidade_contemplados'], 'selecionada sem categoria não entra na linha');
             $this->assertSame(0, $payload['respostas']['52'] ?? $payload['respostas'][52], 'sugestão de total zera — borda documentada: 0 conta como preenchido');
         });
@@ -452,7 +451,7 @@ class ControllerResultadoFormularioTest extends TestCase
     }
 
     #[DataProvider('formasDeTabela')]
-    public function testSemCategoriasValorETabelaFicamSemFonte(string $forma): void
+    public function testSemCategoriasATabelaFicaVaziaParaOGestor(string $forma): void
     {
         $this->comEstrutura($this->estruturaAuto($forma), function () {
             [, $raiz] = $this->cenario();
@@ -462,24 +461,43 @@ class ControllerResultadoFormularioTest extends TestCase
 
             $this->assertArrayHasKey('50', $autos, 'contagem existe mesmo zerada');
             $this->assertArrayNotHasKey('52', $autos, 'sem categorias não há valor calculado');
-            $this->assertArrayNotHasKey('52', (array) $payload['respostas'], 'sem categorias o campo de valor vem vazio');
-            $this->assertSame([53], $payload['questoesSemFonte'], 'só a tabela é fonte única; o valor é campo');
-            $this->assertSame(FormularioResultadoService::ESTADO_PENDENTE, $payload['estado'], 'sem fonte não completa — força a configuração na origem');
+            $this->assertSame([], (array) $payload['respostas'], 'sem categorias valor e tabela vêm vazios');
+            $this->assertSame([], $payload['questoesSemFonte']);
+            $this->assertContains(53, array_column($payload['pendencias'], 'id_questao'), 'a tabela obrigatória vazia pende');
 
-            $this->postRespostas($raiz, [53 => [['categoria' => 'x', 'valor_individual' => 1, 'quantidade_contemplados' => 1]]]);
-            $relido = $this->getFormulario($raiz);
-            $this->assertSame([], (array) $relido['respostas'], 'questão sem fonte não aceita valor do cliente');
-
-            $this->postRespostas($raiz, [52 => 123]);
+            $linhas = [['categoria' => 'Música', 'valor_individual' => 1, 'quantidade_contemplados' => 1]];
+            $this->postRespostas($raiz, [52 => 123, 53 => $linhas]);
             $completo = $this->getFormulario($raiz);
-            $this->assertSame(FormularioResultadoService::ESTADO_COMPLETO, $completo['estado'], 'sem fonte fica fora do gate — não trava a completude invisivelmente');
+            $this->assertSame($linhas, $completo['respostas']['53'] ?? $completo['respostas'][53], 'o gestor preenche a tabela');
+            $this->assertSame(FormularioResultadoService::ESTADO_COMPLETO, $completo['estado']);
+        });
+    }
+
+    public function testEdicaoDoGestorNaTabelaSugeridaVaiNoEnvio(): void
+    {
+        $estrutura = $this->estruturaAuto();
+        $estrutura['secoes'][0]['etapas'][0]['questoes'][3]['id_questao_etapa'] = 153;
+
+        $this->comEstrutura($estrutura, function () {
+            [$owner, $raiz, $fase] = $this->cenario();
+            $this->gravaFaixas($raiz, [['label' => 'Música', 'limit' => 5, 'value' => 1000]]);
+            $this->inscricao($fase, \MapasCulturais\Entities\Registration::STATUS_APPROVED, 'Música');
+            $this->app->em->clear();
+            $this->login($owner);
+
+            $editadas = [['categoria' => 'Música', 'valor_individual' => 180, 'quantidade_contemplados' => 3]];
+            $relido = $this->postRespostas($raiz, [53 => $editadas]);
+
+            $this->assertSame($editadas, $relido['respostas']['53'] ?? $relido['respostas'][53], 'a edição vence a sugestão');
+            $enviadas = array_column((new FormularioResultadoService())->conteudoParaEnvio($raiz)['respostas'], 'resposta', 'id_par_questao');
+            $this->assertSame($editadas, $enviadas[153]['resposta']);
         });
     }
 
     #[DataProvider('tabelasDeCategoriaPublicadas')]
-    public function testTabelaDeCategoriaPublicadaECalculadaSemObrigatoriaVazia(int $tipoAcao, int $idQuestao): void
+    public function testTabelaDeCategoriaPublicadaVemSugeridaPelasFaixas(string $fixture, int $idQuestao): void
     {
-        $estrutura = $this->respostaDaConecta("estrutura-tipo-{$tipoAcao}");
+        $estrutura = $this->respostaDaConecta($fixture);
 
         $this->comEstrutura($estrutura, function () use ($estrutura, $idQuestao) {
             [$owner, $raiz, $fase] = $this->cenario();
@@ -488,11 +506,12 @@ class ControllerResultadoFormularioTest extends TestCase
             $this->app->em->clear();
             $this->login($owner);
 
-            $linhas = $this->getFormulario($raiz)['respostasAutomaticas'][$idQuestao];
+            $linhas = $this->getFormulario($raiz)['respostas'][$idQuestao];
             $colunas = FormularioTabela::daQuestao((new FormularioEstrutura($estrutura))->questoes()[$idQuestao])->colunas;
+            $semCalculada = array_filter($colunas, fn(array $coluna) => $coluna['formula'] === null);
 
             $this->assertCount(1, $linhas);
-            $this->assertSame(array_column($colunas, 'id'), array_keys($linhas[0]));
+            $this->assertSame(array_column($semCalculada, 'id'), array_keys($linhas[0]));
             $this->assertEqualsCanonicalizing(['Música', 1, 250], array_values($linhas[0]));
         });
     }
@@ -500,8 +519,11 @@ class ControllerResultadoFormularioTest extends TestCase
     public static function tabelasDeCategoriaPublicadas(): array
     {
         return [
-            '1.1' => [1, 2189], '1.5' => [5, 2216], '1.7' => [2, 2229], '1.8' => [17, 2235], '2.1' => [12, 2241],
-            '2.2' => [13, 2247], '2.3' => [14, 2017], '2.4' => [15, 2038], '2.5' => [16, 2752],
+            '1.1' => ['estrutura-tipo-1-versao-685', 2189], '1.5' => ['estrutura-tipo-5-versao-657', 2216],
+            '1.7' => ['estrutura-tipo-2-versao-676', 2229], '1.8' => ['estrutura-tipo-17-versao-677', 2235],
+            '2.1' => ['estrutura-tipo-12-versao-678', 2241], '2.2' => ['estrutura-tipo-13-versao-679', 2247],
+            '2.3' => ['estrutura-tipo-14-versao-680', 2017], '2.4' => ['estrutura-tipo-15-versao-681', 2038],
+            '2.5' => ['estrutura-tipo-16-versao-580', 2752],
         ];
     }
 
@@ -543,12 +565,12 @@ class ControllerResultadoFormularioTest extends TestCase
 
             $this->assertSame(
                 ['categoria', 'valor_individual', 'quantidade_contemplados'],
-                array_keys($this->getFormulario($raiz)['respostasAutomaticas'][53][0]),
+                array_keys($this->getFormulario($raiz)['respostas'][53][0]),
             );
         });
     }
 
-    public function testTabelaSomenteLeituraQueOEditalNaoRespondeFicaFora(): void
+    public function testTabelaSomenteLeituraQueOEditalNaoRespondeNaoPende(): void
     {
         $estrutura = $this->estruturaAuto('tabela', somenteLeitura: true);
         $estrutura['secoes'][0]['etapas'][0]['questoes'][3]['config']['tabela']['colunas'][] = ['id' => 'cep', 'nome' => 'CEP', 'tipo' => 'text', 'obrigatoria' => true];
@@ -559,7 +581,7 @@ class ControllerResultadoFormularioTest extends TestCase
 
             $payload = $this->getFormulario($raiz);
 
-            $this->assertSame([53], $payload['questoesSemFonte']);
+            $this->assertArrayNotHasKey(53, (array) $payload['respostas']);
             $this->assertNotContains(53, array_column($payload['pendencias'], 'id_questao'));
         });
     }
@@ -573,7 +595,7 @@ class ControllerResultadoFormularioTest extends TestCase
             [, $raiz] = $this->cenario();
             $this->gravaFaixas($raiz, [['label' => 'Música', 'limit' => 4, 'value' => 1000]]);
 
-            $this->assertArrayNotHasKey(53, $this->getFormulario($raiz)['respostasAutomaticas']);
+            $this->assertArrayNotHasKey(53, (array) $this->getFormulario($raiz)['respostas']);
         });
     }
 

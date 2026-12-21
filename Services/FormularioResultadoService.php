@@ -35,6 +35,8 @@ class FormularioResultadoService
     private const FONTE_ROTULO = 'rotulo';
     private const FONTE_CONTAGEM = 'contagem';
     private const FONTE_VALOR = 'valor';
+    private const COLUNAS_DE_NOME = ['categoria', 'nome_categoria'];
+    private const TAGS_DA_TABELA_DE_CATEGORIAS = ['dados_por_categoria', 'tabela_categorias'];
 
     private const CACHE_ESTRUTURA = 'aldirblanc:cultbr:formulario_resultado:tipo_acao:';
     private const CACHE_TIPO_ACAO = 'aldirblanc:cultbr:par_tipo_acao:oportunidade:';
@@ -220,8 +222,7 @@ class FormularioResultadoService
 
     /**
      * Respostas calculadas do próprio edital — o formulário não repete o que o CultEditais sabe:
-     * contagens reais de inscritas e contempladas e, quando as Configurações de categorias do
-     * edital existem, o valor repassado e as linhas por categoria.
+     * contagens reais de inscritas e contempladas.
      * @return array<int, mixed> por id_questao; questão sem dado calculável fica de fora (vira campo)
      */
     public function respostasAutomaticas(Opportunity $raiz, ?array $estrutura): array
@@ -261,10 +262,7 @@ class FormularioResultadoService
         $semFonte = [];
 
         foreach ((new FormularioEstrutura($estrutura))->questoes() as $id => $questao) {
-            if ($this->isTagAutomatica((string) ($questao['tag'] ?? ''))
-                && !array_key_exists($id, $automaticas)
-                && !$this->isTabelaDoGestor($raiz, $questao)
-            ) {
+            if ($this->isTagAutomatica((string) ($questao['tag'] ?? '')) && !array_key_exists($id, $automaticas)) {
                 $semFonte[] = $id;
             }
         }
@@ -272,15 +270,9 @@ class FormularioResultadoService
         return $semFonte;
     }
 
-    /** Com faixas no edital, a tabela que o cálculo não preenche volta para o gestor, se ele puder editá-la. */
-    private function isTabelaDoGestor(Opportunity $raiz, array $questao): bool
-    {
-        return empty($questao['somente_leitura']) && $this->faixas($raiz)->rotulos() !== [];
-    }
-
     private function isTagAutomatica(string $tag): bool
     {
-        foreach (['total_inscritos', 'total_contemplados', 'total_vagas_contempladas', 'dados_por_categoria', 'tabela_categorias'] as $prefixo) {
+        foreach (['total_inscritos', 'total_contemplados', 'total_vagas_contempladas'] as $prefixo) {
             if (str_starts_with($tag, $prefixo)) {
                 return true;
             }
@@ -301,16 +293,12 @@ class FormularioResultadoService
             return $this->totalContempladas($raiz);
         }
 
-        if (str_starts_with($tag, 'dados_por_categoria') || str_starts_with($tag, 'tabela_categorias')) {
-            return $this->linhasPorCategoria($raiz, $questao);
-        }
-
         return null;
     }
 
     /**
-     * Pré-preenchimentos editáveis: valores calculáveis que o gestor pode ajustar — hoje, o
-     * valor total repassado (soma por categoria). Resposta salva sempre vence a sugestão.
+     * Pré-preenchimentos editáveis: valores calculáveis que o gestor pode ajustar — o valor total
+     * repassado e a tabela de categorias. Resposta salva sempre vence a sugestão.
      * @return array<int, mixed> por id_questao
      */
     public function respostasSugeridas(Opportunity $raiz, ?array $estrutura): array
@@ -322,11 +310,7 @@ class FormularioResultadoService
         $sugeridas = [];
 
         foreach ((new FormularioEstrutura($estrutura))->questoes() as $id => $questao) {
-            if (!str_starts_with((string) ($questao['tag'] ?? ''), 'valor_total_repassado')) {
-                continue;
-            }
-
-            $valor = $this->valorTotalRepassado($raiz);
+            $valor = $this->valorSugerido($raiz, $questao);
 
             if ($valor !== null) {
                 $sugeridas[$id] = $valor;
@@ -334,6 +318,28 @@ class FormularioResultadoService
         }
 
         return $sugeridas;
+    }
+
+    private function valorSugerido(Opportunity $raiz, array $questao): mixed
+    {
+        $tag = (string) ($questao['tag'] ?? '');
+
+        return match (true) {
+            str_starts_with($tag, 'valor_total_repassado') => $this->valorTotalRepassado($raiz),
+            $this->isTabelaDeCategorias($tag) => $this->linhasPorCategoria($raiz, $questao),
+            default => null,
+        };
+    }
+
+    private function isTabelaDeCategorias(string $tag): bool
+    {
+        foreach (self::TAGS_DA_TABELA_DE_CATEGORIAS as $prefixo) {
+            if (str_starts_with($tag, $prefixo)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function totalInscritas(Opportunity $raiz): int
@@ -448,6 +454,8 @@ class FormularioResultadoService
     private function fonteDaColuna(array $coluna): ?string
     {
         return match (true) {
+            $coluna['formula'] !== null => null,
+            $coluna['tipo'] === 'text' && in_array($coluna['id'], self::COLUNAS_DE_NOME, true) => self::FONTE_ROTULO,
             $coluna['tipo'] === 'number' => self::FONTE_CONTAGEM,
             $coluna['tipo'] === 'currency' => self::FONTE_VALOR,
             $coluna['tipo'] === 'text' && $coluna['somenteLeitura'] => self::FONTE_ROTULO,

@@ -432,7 +432,7 @@ class ResultadoServiceTest extends TestCase
         ], $corpo[13922]);
     }
 
-    public function testFaixaSemValorViajaComACelulaVazia(): void
+    public function testFaixaSemValorDeixaATabelaForaDoCorpo(): void
     {
         $corpo = $this->corpoDa11(preparo: function (Opportunity $raiz) {
             $this->app->disableAccessControl();
@@ -441,7 +441,7 @@ class ResultadoServiceTest extends TestCase
             $this->app->enableAccessControl();
         }, estrutura: $this->estruturaDa11ComTabelaEditavel());
 
-        $this->assertSame([['categoria' => 'Música', 'quantidade_contemplados' => 0, 'valor_individual' => null]], $corpo[13922]);
+        $this->assertArrayNotHasKey(13922, $corpo, 'a célula em branco é do gestor');
     }
 
     public function testNumeroGravadoComoTextoViajaComoNumero(): void
