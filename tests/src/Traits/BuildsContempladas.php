@@ -17,13 +17,17 @@ trait BuildsContempladas
     /** O que o modelo cobra além do documento, que vem da ficha. */
     protected const CELULAS_COMPLETAS = [
         'tipo_agente' => 'Pessoa física',
+        'nome_contemplado' => 'Ponto de Cultura Exemplo',
         'cota' => 'Proposta selecionada em ampla concorrência',
         'raca_etnia' => 'Parda',
         'pessoa_com_deficiencia' => 'Não',
         'valor_total_subsidio' => '15000.00',
         'tipo_espaco_cultural' => 'Atelier',
         'cep_espaco_cultural' => '70070-000',
+        'povos_comunidades_tradicionais' => 'Não pertence',
     ];
+
+    protected const LINHA_ENVIADA = ['cpf' => '52998224725', 'povos_comunidades_tradicionais' => ['Não pertence']] + self::CELULAS_COMPLETAS;
 
     protected function editalComCategorias(array $categorias = []): array
     {
@@ -131,7 +135,7 @@ trait BuildsContempladas
     }
 
     /** O modelo de planilha, na forma em que os serviços o recebem. */
-    protected function planilha(string $resposta = 'modelo-pontos-de-cultura'): array
+    protected function planilha(string $resposta = 'modelo-pontos-de-cultura-edital-54042'): array
     {
         $modelo = $this->respostaDaConecta($resposta);
 

@@ -232,14 +232,14 @@ class LinhasBeneficiariosServiceTest extends TestCase
     {
         $this->assertSame('Preenchimento obrigatório.', $this->pendenciaDaColuna($tipo, 'obrigatorio', ''));
 
-        foreach (['condicional', 'opcional', 'nao_informado'] as $obrigatoriedade) {
+        foreach (['condicional', 'opcional'] as $obrigatoriedade) {
             $this->assertNull($this->pendenciaDaColuna($tipo, $obrigatoriedade, ''), $obrigatoriedade);
         }
     }
 
     public static function tiposConhecidos(): array
     {
-        return [['cpf'], ['cnpj'], ['cep'], ['monetario'], ['lista'], ['lista_multipla'], ['texto'], ['a_definir']];
+        return [['cpf'], ['cnpj'], ['cep'], ['monetario'], ['lista'], ['lista_multipla'], ['texto']];
     }
 
     #[DataProvider('declaracoesDesconhecidas')]
@@ -252,7 +252,13 @@ class LinhasBeneficiariosServiceTest extends TestCase
 
     public static function declaracoesDesconhecidas(): array
     {
-        return ['tipo novo' => ['data', 'opcional'], 'obrigatoriedade nova' => ['texto', 'recomendado'], 'sem obrigatoriedade' => ['texto', '']];
+        return [
+            'tipo novo' => ['data', 'opcional'],
+            'obrigatoriedade nova' => ['texto', 'recomendado'],
+            'sem obrigatoriedade' => ['texto', ''],
+            'tipo retirado do contrato' => ['a_definir', 'opcional'],
+            'obrigatoriedade retirada do contrato' => ['texto', 'nao_informado'],
+        ];
     }
 
     public function testListaSemOpcoesPende(): void

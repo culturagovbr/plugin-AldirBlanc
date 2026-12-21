@@ -11,13 +11,13 @@ class LinhasBeneficiariosService
     public const FONTE_GESTOR = 'gestor';
 
     private const OBRIGATORIO = 'obrigatorio';
-    private const OBRIGATORIEDADES = [self::OBRIGATORIO, 'condicional', 'opcional', 'nao_informado'];
+    private const OBRIGATORIEDADES = [self::OBRIGATORIO, 'condicional', 'opcional'];
 
     private const DOCUMENTOS = ['cpf', 'cnpj'];
     private const MONETARIO = 'monetario';
     private const LISTA = 'lista';
     private const LISTA_MULTIPLA = 'lista_multipla';
-    private const TIPOS = [...self::DOCUMENTOS, self::MONETARIO, 'cep', self::LISTA, self::LISTA_MULTIPLA, 'texto', 'a_definir'];
+    private const TIPOS = [...self::DOCUMENTOS, self::MONETARIO, 'cep', self::LISTA, self::LISTA_MULTIPLA, 'texto'];
 
     private const OPCAO_EXCLUSIVA = 'Não pertence';
 

@@ -287,9 +287,9 @@ class ResultadoServiceTest extends TestCase
         $this->contempladaCompleta($raiz, $fase);
 
         $this->comFormularioResultado(function () use ($fase) {
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
 
-            $this->assertEquals([self::CELULAS_COMPLETAS + ['cpf' => '52998224725']], $this->corpo($fase)->toArray()['linhas']);
+            $this->assertEquals([self::LINHA_ENVIADA], $this->corpo($fase)->toArray()['linhas']);
         });
     }
 
@@ -298,7 +298,7 @@ class ResultadoServiceTest extends TestCase
         [, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
 
         $this->comFormularioResultado(function () use ($fase) {
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
 
             $this->assertArrayNotHasKey('linhas', $this->corpo($fase)->toArray());
         });
@@ -517,7 +517,7 @@ class ResultadoServiceTest extends TestCase
             return $temDocumento ? [30 => [$this->anexado($raiz)->id]] : [];
         }, function (Opportunity $raiz, Opportunity $fase) use ($possui, $motivo, $montaLinhas) {
             $this->contempladaCompleta($raiz, $fase);
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $possui ? $this->respostaDaConecta('modelo-pontos-de-cultura') : ['possui_planilha' => false];
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $possui ? $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042') : ['possui_planilha' => false];
 
             $conteudo = $this->service()->conteudo($raiz);
 

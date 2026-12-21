@@ -32,7 +32,7 @@ class LinhasDoResultadoServiceTest extends TestCase
 
         $montado = $this->service()->montar($raiz);
 
-        $this->assertEquals([self::CELULAS_COMPLETAS + ['cpf' => '52998224725']], $montado['linhas']);
+        $this->assertEquals([self::LINHA_ENVIADA], $montado['linhas']);
         $this->assertSame([(string) $contemplada->number], $montado['inscricoes']);
         $this->assertSame([0, []], [$montado['totalPendentes'], $montado['pendentes']]);
         $this->assertSame('Raça/etnia', $montado['colunas']['raca_etnia']);

@@ -883,7 +883,7 @@ class ResultadoCultJobTest extends TestCase
         $raiz = $this->editalComDocumento();
 
         $this->processaComResposta($raiz, '{}', $this->estruturaComDocumento(), function () {
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
         });
 
         $this->assertSame(['nao-enviado', FormularioResultadoService::motivoPlanilhaComAnexos()], [$this->ultimoEnvio($raiz)['situacao'], $this->ultimoEnvio($raiz)['mensagem']]);
@@ -897,7 +897,7 @@ class ResultadoCultJobTest extends TestCase
         $this->deixaEnvioAConferir($raiz, 3600, [], 'x');
 
         $this->processaComResposta($raiz, '{}', $this->estruturaComDocumento(), function () {
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
             FakeIntegrationProvider::$aoListarPublicados = fn() => throw IntegrationError::transport('Connection timed out', 28);
         });
 
@@ -954,9 +954,9 @@ class ResultadoCultJobTest extends TestCase
         [$raiz, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
         $this->contempladaCompleta($raiz, $fase);
 
-        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura'));
+        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042'));
 
-        $this->assertEquals([self::CELULAS_COMPLETAS + ['cpf' => '52998224725']], FakeIntegrationProvider::$resultadosEnviados[0]['payload']->linhas);
+        $this->assertEquals([self::LINHA_ENVIADA], FakeIntegrationProvider::$resultadosEnviados[0]['payload']->linhas);
         $this->assertSame('publicado', $this->ultimoEnvio($raiz)['situacao']);
         $this->assertSame([53790], FakeIntegrationProvider::$modelosBuscados);
     }
@@ -965,7 +965,7 @@ class ResultadoCultJobTest extends TestCase
     {
         [$raiz, $fase] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
         $contemplada = $this->contempladaCompleta($raiz, $fase);
-        $modelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+        $modelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
         $this->processaComModelo($raiz, $modelo);
 
         $this->processaComModelo($raiz, $modelo);
@@ -983,7 +983,7 @@ class ResultadoCultJobTest extends TestCase
         $this->contempladaCompleta($raiz, $fase);
         $pendente = $this->contempladaComDocumento($raiz, $fase, '111.444.777-35');
 
-        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura'));
+        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042'));
 
         $ultimo = $this->ultimoEnvio($raiz);
         $this->assertSame(['nao-enviado', 1], [$ultimo['situacao'], $ultimo['totalPendentes']]);
@@ -1007,7 +1007,7 @@ class ResultadoCultJobTest extends TestCase
         $this->semCacheDoFormulario(fn() => $this->comProvedorDuble(fn() => $this->desfecho(), function () use ($raiz) {
             FakeIntegrationProvider::$aoBuscarTipoAcao = fn() => 1;
             FakeIntegrationProvider::$aoBuscarFormulario = fn() => self::ESTRUTURA_SEM_OBRIGATORIAS;
-            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura');
+            FakeIntegrationProvider::$aoBuscarModelo = fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
             FakeIntegrationProvider::$aoListarPublicados = fn() => throw IntegrationError::transport('Connection timed out', 28);
             $this->enfileira($raiz);
             $this->processJobs(number_of_jobs: 1);
@@ -1025,7 +1025,7 @@ class ResultadoCultJobTest extends TestCase
         $leituras = 0;
 
         $this->processaComModelo($raiz, function () use (&$leituras) {
-            return ++$leituras === 1 ? throw IntegrationError::transport('Connection timed out', 28) : $this->respostaDaConecta('modelo-pontos-de-cultura');
+            return ++$leituras === 1 ? throw IntegrationError::transport('Connection timed out', 28) : $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042');
         });
 
         $this->assertSame([], FakeIntegrationProvider::$resultadosEnviados);
@@ -1036,7 +1036,7 @@ class ResultadoCultJobTest extends TestCase
     {
         [$raiz] = $this->editalComFaseFinalPublicada($this->userDirector->createUser());
 
-        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura'));
+        $this->processaComModelo($raiz, fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042'));
 
         $this->assertArrayNotHasKey('linhas', FakeIntegrationProvider::$resultadosEnviados[0]['payload']->toArray());
     }
@@ -1052,7 +1052,7 @@ class ResultadoCultJobTest extends TestCase
 
         $this->processaComModelo(
             $raiz,
-            fn() => $this->respostaDaConecta('modelo-pontos-de-cultura'),
+            fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042'),
             fn() => throw $this->recusa(422, 'recusa-422-linhas-invalidas'),
         );
 
@@ -1068,7 +1068,7 @@ class ResultadoCultJobTest extends TestCase
 
         $this->processaComModelo(
             $raiz,
-            fn() => $this->respostaDaConecta('modelo-pontos-de-cultura'),
+            fn() => $this->respostaDaConecta('modelo-pontos-de-cultura-edital-54042'),
             fn() => throw $this->recusa(422, 'recusa-422-questao-da-planilha'),
         );
 
