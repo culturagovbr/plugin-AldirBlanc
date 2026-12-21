@@ -345,6 +345,32 @@ class ResultadoDeParaServiceTest extends TestCase
         ];
     }
 
+    public function testMultiplaEscolhaTemValoresSoNaColunaDeVariosValores(): void
+    {
+        $edital = $this->novoEdital();
+        $campo = $this->addCampoComOpcoes($edital, 'checkboxes', ['Andirobeiros', 'Ribeirinhos do Norte', 'Raizeiros']);
+        $fontes = ['povos_comunidades_tradicionais' => "campo:{$campo}", 'raca_etnia' => "campo:{$campo}"];
+
+        $semOpcao = $this->service()->valoresSemOpcao($edital, $this->planilha('modelo-pontos-de-cultura-edital-54042'), $fontes);
+
+        $this->assertSame(['povos_comunidades_tradicionais' => ['Ribeirinhos do Norte']], $semOpcao, 'a coluna de um valor não recebe múltipla escolha');
+    }
+
+    public function testEquivalenciaDaColunaDeVariosValoresEGravada(): void
+    {
+        $edital = $this->novoEdital();
+        $campo = $this->addCampoComOpcoes($edital, 'checkboxes', ['Andirobeiros', 'Ribeirinhos do Norte']);
+
+        $gravado = $this->service()->salvar(
+            $edital,
+            $this->planilha('modelo-pontos-de-cultura-edital-54042'),
+            ['povos_comunidades_tradicionais' => "campo:{$campo}"],
+            ['povos_comunidades_tradicionais' => ['Ribeirinhos do Norte' => 'Ribeirinhos', 'Andirobeiros' => 'Benzedeiros']],
+        );
+
+        $this->assertSame(['povos_comunidades_tradicionais' => ['Ribeirinhos do Norte' => 'Ribeirinhos']], $gravado['equivalencias']);
+    }
+
     public function testValoresSemOpcaoDosDadosDaInscricao(): void
     {
         $edital = $this->novoEdital();

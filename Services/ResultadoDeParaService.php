@@ -22,6 +22,9 @@ class ResultadoDeParaService
 
     private const TIPOS_DE_VARIOS_VALORES = ['checklist', 'multiselect'];
 
+    private const LISTA_MULTIPLA = 'lista_multipla';
+    private const TIPOS_DE_LISTA = ['lista', self::LISTA_MULTIPLA];
+
     /** Campo de agente ou espaço que traz endereço, arquivos ou outro conjunto de dados. */
     public const TIPO_COMPOSTO = 'composto';
 
@@ -119,7 +122,7 @@ class ResultadoDeParaService
         return $this->gravado($raizId, $modelo)['fontes'] ?? [];
     }
 
-    /** @return array<string, array<string, string>> por coluna de lista, a opção do modelo para cada valor da fonte */
+    /** @return array<string, array<string, string>> por coluna de lista, simples ou múltipla, a opção do modelo para cada valor da fonte */
     public function equivalencias(int $raizId, ?string $modelo): array
     {
         return $this->gravado($raizId, $modelo)['equivalencias'] ?? [];
@@ -131,8 +134,8 @@ class ResultadoDeParaService
         $semOpcao = [];
 
         foreach ($planilha['colunas'] as $coluna) {
-            $fonte = $coluna['tipo'] === 'lista' ? $fontes[$coluna['coluna']] ?? '' : '';
-            $valores = array_diff($this->valoresPossiveis($raiz, $fonte), $coluna['opcoes'] ?? []);
+            $fonte = in_array($coluna['tipo'], self::TIPOS_DE_LISTA, true) ? $fontes[$coluna['coluna']] ?? '' : '';
+            $valores = array_diff($this->valoresPossiveis($raiz, $fonte, $coluna['tipo'] === self::LISTA_MULTIPLA), $coluna['opcoes'] ?? []);
 
             if ($valores !== []) {
                 $semOpcao[$coluna['coluna']] = array_values(array_unique($valores));
@@ -244,17 +247,17 @@ class ResultadoDeParaService
         return array_filter($aceitas);
     }
 
-    /** Tirados da configuração, não das inscrições; texto livre e múltipla escolha não têm. */
-    private function valoresPossiveis(Opportunity $raiz, string $fonte): array
+    /** Tirados da configuração, não das inscrições; texto livre não tem, e múltipla escolha só serve à coluna de vários valores. */
+    private function valoresPossiveis(Opportunity $raiz, string $fonte, bool $aceitaVariosValores): array
     {
         return match ($fonte) {
             self::FONTE_TIPO_DE_PROPONENTE => $this->tiposDeProponente(),
             self::FONTE_FAIXA => (new FaixasDoEdital($raiz->registrationRanges))->rotulos(),
-            default => str_starts_with($fonte, self::FONTE_CAMPO) ? $this->opcoesDoCampo((int) substr($fonte, strlen(self::FONTE_CAMPO))) : [],
+            default => str_starts_with($fonte, self::FONTE_CAMPO) ? $this->opcoesDoCampo((int) substr($fonte, strlen(self::FONTE_CAMPO)), $aceitaVariosValores) : [],
         };
     }
 
-    private function opcoesDoCampo(int $campoId): array
+    private function opcoesDoCampo(int $campoId, bool $aceitaVariosValores): array
     {
         $app = App::i();
         $campo = $app->repo('RegistrationFieldConfiguration')->find($campoId);
@@ -262,7 +265,7 @@ class ResultadoDeParaService
 
         $definicao = $campo ? $app->getRegisteredMetadata(Registration::class)[$campo->fieldName] ?? null : null;
 
-        if ($definicao === null || in_array($definicao->type, self::TIPOS_DE_VARIOS_VALORES, true)) {
+        if ($definicao === null || (!$aceitaVariosValores && in_array($definicao->type, self::TIPOS_DE_VARIOS_VALORES, true))) {
             return [];
         }
 
