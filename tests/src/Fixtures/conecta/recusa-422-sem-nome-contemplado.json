@@ -1,0 +1,27 @@
+{
+ "message": "Há linhas inválidas. Nenhuma linha foi salva.",
+ "modelo_planilha": "pontos_de_cultura",
+ "processamento_id": null,
+ "total_linhas": 2,
+ "total_inconsistencias": 2,
+ "inconsistencias": [
+  {
+   "linha": 2,
+   "indice": 0,
+   "coluna": "nome_contemplado",
+   "regra": "nome_contemplado_obrigatorio",
+   "descricao": "Campo obrigatório não preenchido",
+   "categoria": "erro de obrigatoriedade",
+   "valor_recebido": ""
+  },
+  {
+   "linha": 3,
+   "indice": 1,
+   "coluna": "nome_contemplado",
+   "regra": "nome_contemplado_obrigatorio",
+   "descricao": "Campo obrigatório não preenchido",
+   "categoria": "erro de obrigatoriedade",
+   "valor_recebido": ""
+  }
+ ]
+}
