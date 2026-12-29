@@ -1,0 +1,15 @@
+{
+ "id_par_edital": 54059,
+ "acao": {
+  "id_par_plano_acao_meta_acao": 22592,
+  "id_par_tipo_acao": 16,
+  "codigo": "2.5",
+  "nome": "2.5 Fórum e Teia de Pontos de Cultura"
+ },
+ "forma_execucao": null,
+ "possui_planilha": false,
+ "motivo": "A ação 2.5 não possui modelo de planilha",
+ "modelo": null,
+ "nome_modelo": null,
+ "campos": []
+}
