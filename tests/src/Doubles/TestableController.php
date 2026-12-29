@@ -154,9 +154,24 @@ class TestableController extends Controller
         $this->GET_resultadoFormulario();
     }
 
+    public function callGetResultadoUltimoEnvio(): void
+    {
+        $this->GET_resultadoUltimoEnvio();
+    }
+
     public function callPostResultadoFormulario(): void
     {
         $this->POST_resultadoFormulario();
+    }
+
+    public function callPostResultadoAnexo(): void
+    {
+        $this->POST_resultadoAnexo();
+    }
+
+    public function callPostResultadoAnexoRetirar(): void
+    {
+        $this->POST_resultadoAnexoRetirar();
     }
 
     public function callPostResultadoEnviar(): void

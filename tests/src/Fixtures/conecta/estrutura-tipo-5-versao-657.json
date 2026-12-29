@@ -1,0 +1,1251 @@
+{
+ "id_formulario": 23,
+ "id_formulario_versao": 657,
+ "versao": 14,
+ "modulo": "RESULTADO_EDITAL",
+ "secoes": [
+  {
+   "id_secao": 2647,
+   "etapas": [
+    {
+     "id_etapa": 3475,
+     "nome": "Dados do Edital",
+     "questoes": [
+      {
+       "id_questao_etapa": 18383,
+       "id_questao": 2212,
+       "nome": "Forma de Execução da Atividade",
+       "descricao": null,
+       "tipo_questao": "radio",
+       "tag": "resultado_1_5_espelho_forma_execucao",
+       "requerida": false,
+       "opcao": {
+        "itens": [
+         {
+          "id": "fe_tec",
+          "tipo": "simples",
+          "label": "Termo de Execução Cultural (Lei nº 14.903/2024)"
+         },
+         {
+          "id": "fe_outros",
+          "tipo": "campoComplementar",
+          "label": "Outros",
+          "campoComplementar": {
+           "nome": "Informe a forma de execução",
+           "placeholder": "Especifique a modalidade jurídica adotada",
+           "padraoValidacao": "nenhum",
+           "limiteCaracteres": 120
+          }
+         }
+        ]
+       },
+       "config": {
+        "textoPergunta": "Forma de Execução da Atividade"
+       },
+       "sequencial": 1,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": true,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18384,
+       "id_questao": 2213,
+       "nome": "Número e título do edital",
+       "descricao": null,
+       "tipo_questao": "texto",
+       "tag": "resultado_1_5_espelho_numero_titulo_instrumento",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "textoPergunta": "Número e título do edital"
+       },
+       "sequencial": 2,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": true,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18385,
+       "id_questao": 2214,
+       "nome": "Detalhamento do objeto",
+       "descricao": null,
+       "tipo_questao": "textarea",
+       "tag": "resultado_1_5_espelho_detalhamento_objeto",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "textoPergunta": "Detalhamento do objeto"
+       },
+       "sequencial": 3,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": true,
+       "editavel": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id_secao": 2648,
+   "etapas": [
+    {
+     "id_etapa": 3476,
+     "nome": "Procedimentos Complementares 1/2",
+     "questoes": [
+      {
+       "id_questao_etapa": 18386,
+       "id_questao": 1920,
+       "nome": "Número total de espaços, ambientes e iniciativas inscritas no edital",
+       "descricao": null,
+       "tipo_questao": "número",
+       "tag": "total_espacos_inscritos_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "textoPergunta": "Número total de espaços, ambientes e iniciativas inscritas no edital",
+        "numericoMinimo": 0,
+        "numericoSomenteInteiros": true
+       },
+       "sequencial": 1,
+       "mascara": null,
+       "placeholder": "Informe o número total de espaços, ambientes e iniciativas inscritas.",
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18387,
+       "id_questao": 2984,
+       "nome": "Número total de espaços, ambientes e iniciativas contempladas no edital",
+       "descricao": null,
+       "tipo_questao": "tabela",
+       "tag": "contemplados_por_grupo_resultado_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "tabela": {
+         "linhas": [
+          {
+           "id": "contemplados_ampla_concorrencia_resultado_1_5",
+           "nome": "Contemplados em ampla concorrência",
+           "celulas": {
+            "grupo": {
+             "valor": "Contemplados em ampla concorrência",
+             "fixado": true
+            },
+            "quantidade": {
+             "valor": null,
+             "fixado": false
+            }
+           }
+          },
+          {
+           "id": "contemplados_pessoas_negras_resultado_1_5",
+           "nome": "Contemplados em cotas para pessoas negras",
+           "celulas": {
+            "grupo": {
+             "valor": "Contemplados em cotas para pessoas negras",
+             "fixado": true
+            },
+            "quantidade": {
+             "valor": null,
+             "fixado": false
+            }
+           }
+          },
+          {
+           "id": "contemplados_pessoas_indigenas_resultado_1_5",
+           "nome": "Contemplados em cotas para pessoas indígenas",
+           "celulas": {
+            "grupo": {
+             "valor": "Contemplados em cotas para pessoas indígenas",
+             "fixado": true
+            },
+            "quantidade": {
+             "valor": null,
+             "fixado": false
+            }
+           }
+          },
+          {
+           "id": "contemplados_pessoas_pcd_resultado_1_5",
+           "nome": "Contemplados em cotas para pessoas com deficiência",
+           "celulas": {
+            "grupo": {
+             "valor": "Contemplados em cotas para pessoas com deficiência",
+             "fixado": true
+            },
+            "quantidade": {
+             "valor": null,
+             "fixado": false
+            }
+           }
+          },
+          {
+           "id": "contemplados_outros_grupos_resultado_1_5",
+           "nome": "Contemplados em cotas para outros grupos",
+           "celulas": {
+            "grupo": {
+             "valor": "Contemplados em cotas para outros grupos",
+             "fixado": true
+            },
+            "quantidade": {
+             "valor": null,
+             "fixado": false
+            }
+           }
+          }
+         ],
+         "colunas": [
+          {
+           "id": "grupo",
+           "nome": "Grupo",
+           "tipo": "text",
+           "obrigatoria": false,
+           "maxCaracteres": 120,
+           "somenteLeitura": true
+          },
+          {
+           "id": "quantidade",
+           "nome": "Quantidade",
+           "tipo": "number",
+           "obrigatoria": true,
+           "valorMinimo": 0,
+           "somenteLeitura": false
+          }
+         ],
+         "maxLinhas": 5,
+         "minLinhas": 5,
+         "acoesPermitidas": [],
+         "permitirNovasLinhas": false,
+         "formaDePreenchimento": "direta",
+         "habilitarBuscaLinhas": false
+        },
+        "textoPergunta": "Número total de espaços, ambientes e iniciativas contempladas no edital"
+       },
+       "sequencial": 2,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18388,
+       "id_questao": 1927,
+       "nome": "Valor total repassado do edital",
+       "descricao": null,
+       "tipo_questao": "moeda",
+       "tag": "valor_total_repassado_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "textoPergunta": "Valor total repassado do edital"
+       },
+       "sequencial": 3,
+       "mascara": null,
+       "placeholder": "R$ 0,00",
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": 0.0,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18389,
+       "id_questao": 3156,
+       "nome": "Espaços e equipamentos culturais contemplados",
+       "descricao": null,
+       "tipo_questao": "tabela",
+       "tag": "espaco_tipos_quantidades_resultado_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "tabela": {
+         "linhas": [],
+         "colunas": [
+          {
+           "id": "tipo_espaco",
+           "nome": "Tipo de espaço ou equipamento",
+           "tipo": "escolha_unica",
+           "opcoes": [
+            "Arena ou semi arena de apresentação;",
+            "Associação comunitária; Espaço multiuso",
+            "Atelier",
+            "Auditório",
+            "Arquivo público; Centro de documentação; Acervo",
+            "Espaço de agremiações; Espaço de cultura popular",
+            "Biblioteca comunitária; Biblioteca parque; Espaço de leitura, Ponto de leitura",
+            "Biblioteca pública",
+            "Casa de concerto; Casa de espetáculo",
+            "Casa de cultura; Centro cultural",
+            "Centro de convenções",
+            "Centro de Inovação e Apoio ao Desenvolvimento de Territórios Criativos (CRIA)",
+            "Centro de Memória e Patrimônio",
+            "Centro de Tradição Regional",
+            "CEU da Cultura, CEU das Artes, CEUs",
+            "Cinema",
+            "Cineclube; Espaço de exibição",
+            "Cinemateca",
+            "Circo; Circo itinerante",
+            "Escola de alimentação e cultura",
+            "Escola de artes e cultura",
+            "Espaço makers; FabLabs; Laboratório de Economia Criativa",
+            "Estúdio de audiovisual",
+            "Estúdio de dança",
+            "Estúdio de música; Rádio comunitária",
+            "Galeria de artes visuais",
+            "Imóvel patrimonializado",
+            "Livraria; Alfarrábio; Sebo",
+            "Mercado ou feira de artes visuais e artesanato",
+            "Memorial; Ponto de memória",
+            "MovCEU, Equipamento itinerante",
+            "Museu",
+            "Ponto de Cultura; Pontão de cultura",
+            "Teatro",
+            "Sala de espetáculo",
+            "Sambódromo, Bumbódromo; similares",
+            "Outros"
+           ],
+           "obrigatoria": true,
+           "somenteLeitura": false
+          },
+          {
+           "id": "quantidade",
+           "nome": "Quantidade",
+           "tipo": "number",
+           "obrigatoria": true,
+           "placeholder": "Informe a quantidade.",
+           "valorMinimo": 1,
+           "somenteLeitura": false
+          },
+          {
+           "id": "outro_tipo",
+           "nome": "Outro tipo de espaço ou equipamento",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Se selecionar Outros, informe o tipo de espaço ou equipamento.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "nome_espaco_equipamento",
+           "nome": "Nome do espaço ou equipamento",
+           "tipo": "text",
+           "obrigatoria": true,
+           "placeholder": "Informe o nome do espaço ou equipamento.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "cep",
+           "nome": "CEP",
+           "tipo": "text",
+           "obrigatoria": true,
+           "placeholder": "00000-000",
+           "maxCaracteres": 9,
+           "somenteLeitura": false
+          },
+          {
+           "id": "uf",
+           "nome": "UF",
+           "tipo": "escolha_unica",
+           "opcoes": [
+            "AC",
+            "AL",
+            "AP",
+            "AM",
+            "BA",
+            "CE",
+            "DF",
+            "ES",
+            "GO",
+            "MA",
+            "MT",
+            "MS",
+            "MG",
+            "PA",
+            "PB",
+            "PR",
+            "PE",
+            "PI",
+            "RJ",
+            "RN",
+            "RS",
+            "RO",
+            "RR",
+            "SC",
+            "SP",
+            "SE",
+            "TO"
+           ],
+           "obrigatoria": false,
+           "placeholder": "Ex.: AL",
+           "somenteLeitura": false
+          },
+          {
+           "id": "municipio",
+           "nome": "Município",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Informe o município.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "logradouro",
+           "nome": "Logradouro",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Informe a rua, avenida ou outro logradouro.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "numero",
+           "nome": "Número",
+           "tipo": "number",
+           "obrigatoria": false,
+           "placeholder": "Informe o número do endereço.",
+           "valorMinimo": 0,
+           "somenteLeitura": false
+          },
+          {
+           "id": "complemento",
+           "nome": "Complemento",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Ex.: apartamento, bloco ou ponto de referência.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "bairro",
+           "nome": "Bairro",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Informe o bairro.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "territorios_prioritarios",
+           "nome": "Reserva de recursos para territórios prioritários",
+           "tipo": "multipla_escolha",
+           "opcoes": [
+            "Não se aplica - Não reserva recursos a territórios prioritários",
+            "Área atingida por desastre natural",
+            "Assentamento ou acampamento",
+            "Conjunto ou empreendimento habitacional de interesse social",
+            "Favelas e comunidades urbanas",
+            "Periferia",
+            "Regiões com menor histórico de acesso aos recursos da política pública de cultura",
+            "Regiões com menor índice de Desenvolvimento Humano – IDH",
+            "Sítios de arqueológicos e de patrimônio cultural",
+            "Território de fronteira",
+            "Território de povos e comunidades tradicionais",
+            "Território indígena",
+            "Território rural",
+            "Zona especial de interesse social",
+            "Outros"
+           ],
+           "obrigatoria": true,
+           "somenteLeitura": false
+          },
+          {
+           "id": "outros_territorios",
+           "nome": "Especificar quais",
+           "tipo": "text",
+           "obrigatoria": false,
+           "placeholder": "Especifique quais são os outros territórios prioritários.",
+           "maxCaracteres": 120,
+           "somenteLeitura": false
+          },
+          {
+           "id": "porte",
+           "nome": "Porte do espaço ou equipamento cultural",
+           "tipo": "escolha_unica",
+           "opcoes": [
+            "Pequeno: até 499 m²",
+            "Médio: de 500 m2 a 1999 m²",
+            "Grande: acima de 2000 m²",
+            "Não se aplica"
+           ],
+           "obrigatoria": true,
+           "somenteLeitura": false
+          },
+          {
+           "id": "uso_subsidio",
+           "nome": "Como foi utilizado o valor do subsídio?",
+           "tipo": "multipla_escolha",
+           "opcoes": [
+            "Para custear atividades-meio (manutenção do espaço).",
+            "Para custear atividades-fim (atividades culturais)."
+           ],
+           "obrigatoria": true,
+           "somenteLeitura": false
+          },
+          {
+           "id": "atividade_regular",
+           "nome": "O espaço cultural subsidiado tem atividade cultural regular e de acesso público com mais de 2 anos de funcionamento.",
+           "tipo": "escolha_unica",
+           "opcoes": [
+            "Sim",
+            "Não"
+           ],
+           "obrigatoria": true,
+           "somenteLeitura": false
+          },
+          {
+           "id": "data_finalizacao_subsidio",
+           "nome": "Qual a data prevista de finalização do subsídio?",
+           "tipo": "date",
+           "formatoData": "data",
+           "obrigatoria": true,
+           "placeholder": "Selecione a data prevista de finalização do subsídio.",
+           "somenteLeitura": false
+          }
+         ],
+         "maxLinhas": null,
+         "minLinhas": 1,
+         "acoesPermitidas": [
+          "adicionar",
+          "editar",
+          "excluir"
+         ],
+         "permitirNovasLinhas": true,
+         "textoBotaoAdicionar": "Adicionar espaço ou equipamento",
+         "formaDePreenchimento": "via_modal"
+        },
+        "textoPergunta": "Espaços e equipamentos culturais contemplados"
+       },
+       "sequencial": 4,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id_secao": 2649,
+   "etapas": [
+    {
+     "id_etapa": 3477,
+     "nome": "Procedimentos Complementares 2/2",
+     "questoes": [
+      {
+       "id_questao_etapa": 18390,
+       "id_questao": 1929,
+       "nome": "Quais cadastros foram aceitos para inscrição dos espaços culturais pleiteantes? (Enquadramento no art. 9°, §1º, da Lei n° 14.399/2022)",
+       "descricao": null,
+       "tipo_questao": "múltipla escolha",
+       "tag": "cadastros_aceitos_1_5",
+       "requerida": true,
+       "opcao": {
+        "itens": [
+         {
+          "id": "estadual",
+          "tipo": "simples",
+          "label": "Cadastro estadual de cultura"
+         },
+         {
+          "id": "municipal",
+          "tipo": "simples",
+          "label": "Cadastros municipais de cultura"
+         },
+         {
+          "id": "nacional_pontos",
+          "tipo": "simples",
+          "label": "Cadastro Nacional de Pontos e Pontões de Cultura;"
+         },
+         {
+          "id": "estadual_pontos",
+          "tipo": "simples",
+          "label": "Cadastro Estadual de Pontos e Pontões de Cultura;"
+         },
+         {
+          "id": "sniic",
+          "tipo": "simples",
+          "label": "Sistema Nacional de Informações e Indicadores Culturais (SNIIC)"
+         },
+         {
+          "id": "sicab",
+          "tipo": "simples",
+          "label": "Sistema de Informações Cadastrais do Artesanato Brasileiro (Sicab)"
+         },
+         {
+          "id": "outros_cadastros",
+          "tipo": "campoComplementar",
+          "label": "Outros cadastros existentes ou criados pelo ente federativo nos 24 (vinte e quatro) meses imediatamente anteriores à data de publicação da Lei.",
+          "campoComplementar": {
+           "nome": "Qual/quais cadastros?",
+           "placeholder": "Informe qual ou quais cadastros foram aceitos.",
+           "padraoValidacao": "nenhum",
+           "limiteCaracteres": 120
+          }
+         }
+        ],
+        "limiteMinimoMarcacoes": 1
+       },
+       "config": {
+        "textoPergunta": "Quais cadastros foram aceitos para inscrição dos espaços culturais pleiteantes? (Enquadramento no art. 9°, §1º, da Lei n° 14.399/2022)"
+       },
+       "sequencial": 1,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18391,
+       "id_questao": 2386,
+       "nome": "Quais procedimentos complementares foram utilizados para validar as inscrições por cotas?",
+       "descricao": null,
+       "tipo_questao": "múltipla escolha",
+       "tag": "procedimentos_cotas_1_5",
+       "requerida": true,
+       "opcao": {
+        "itens": [
+         {
+          "id": "nenhum",
+          "tipo": "simples",
+          "label": "Não foram utilizados procedimentos complementares",
+          "exclusiva": true
+         },
+         {
+          "id": "heteroidentificacao",
+          "tipo": "simples",
+          "label": "Heteroidentificação para pessoas negras"
+         },
+         {
+          "id": "carta_pessoas_negras",
+          "tipo": "simples",
+          "label": "Carta consubstanciada para pessoas negras"
+         },
+         {
+          "id": "carta_pessoas_indigenas",
+          "tipo": "simples",
+          "label": "Carta consubstanciada para pessoas indígenas"
+         },
+         {
+          "id": "pertencimento_etnico",
+          "tipo": "simples",
+          "label": "Documento de pertencimento étnico para pessoas indígenas"
+         },
+         {
+          "id": "avaliacao_biopsicossocial",
+          "tipo": "simples",
+          "label": "Avaliação biopsicossocial para pessoas com deficiência"
+         },
+         {
+          "id": "outras_estrategias",
+          "tipo": "campoComplementar",
+          "label": "Outras estratégias (especificar)",
+          "campoComplementar": {
+           "nome": "Descreva a estratégia",
+           "placeholder": "Descreva a estratégia",
+           "padraoValidacao": "nenhum",
+           "limiteCaracteres": 300
+          }
+         }
+        ],
+        "limiteMinimoMarcacoes": 1
+       },
+       "config": {
+        "textoPergunta": "Quais procedimentos complementares foram utilizados para validar as inscrições por cotas?"
+       },
+       "sequencial": 2,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18392,
+       "id_questao": 2216,
+       "nome": "Dados de contemplados por categoria",
+       "descricao": null,
+       "tipo_questao": "tabela",
+       "tag": "dados_por_categoria_1_5",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "tabela": {
+         "linhas": [],
+         "colunas": [
+          {
+           "id": "categoria",
+           "nome": "Nome da Categoria",
+           "tipo": "text",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": false,
+           "placeholder": null,
+           "valorMaximo": null,
+           "valorMinimo": null,
+           "maxCaracteres": null,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "quantidade_contemplados",
+           "nome": "Número de vagas contempladas",
+           "tipo": "number",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": null,
+           "valorMaximo": null,
+           "valorMinimo": 0,
+           "maxCaracteres": null,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "valor_individual",
+           "nome": "Valor por vaga",
+           "tipo": "currency",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": null,
+           "valorMaximo": null,
+           "valorMinimo": 0,
+           "maxCaracteres": null,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "valor_total_categoria",
+           "nome": "Valor total por categoria",
+           "tipo": "formula",
+           "formula": {
+            "tipo": "multiplicacao",
+            "operandos": [
+             {
+              "coluna": "quantidade_contemplados"
+             },
+             {
+              "coluna": "valor_individual"
+             }
+            ],
+            "formatarMonetario": true
+           },
+           "obrigatoria": false,
+           "somenteLeitura": true
+          }
+         ],
+         "maxLinhas": null,
+         "minLinhas": 0,
+         "linhaModelo": null,
+         "linhaRodape": {
+          "celulas": {
+           "categoria": {
+            "tipo": "texto",
+            "texto": "Total"
+           },
+           "valor_total_categoria": {
+            "tipo": "valor",
+            "agregacao": "soma"
+           },
+           "quantidade_contemplados": {
+            "tipo": "valor",
+            "agregacao": "soma"
+           }
+          }
+         },
+         "acoesPermitidas": [
+          "adicionar",
+          "editar",
+          "excluir"
+         ],
+         "permitirNovasLinhas": true,
+         "textoBotaoAdicionar": "Adicionar linha",
+         "formaDePreenchimento": "direta",
+         "habilitarBuscaLinhas": false
+        },
+        "textoPergunta": "Dados de contemplados por categoria"
+       },
+       "sequencial": 3,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18393,
+       "id_questao": 1933,
+       "nome": "O subsídio destinou-se aos fins planejados?",
+       "descricao": null,
+       "tipo_questao": "booleano",
+       "tag": "subsidio_fins_planejados_1_5",
+       "requerida": true,
+       "opcao": "Sim",
+       "config": {
+        "textoPergunta": "O subsídio destinou-se aos fins planejados?"
+       },
+       "sequencial": 4,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": "Não",
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18394,
+       "id_questao": 2387,
+       "nome": "Comentários e Observações",
+       "descricao": null,
+       "tipo_questao": "textarea",
+       "tag": "comentarios_observacoes_sim_1_5",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "regras": {
+         "itens": [
+          {
+           "id": "regra_vis_comentarios_sim_1_5",
+           "tipo": "visibilidade",
+           "efeito": {
+            "mostrar": true
+           },
+           "quando": {
+            "valor": true,
+            "escopo": "intra",
+            "operador": "eq",
+            "fonteIdQuestaoEtapa": 18393
+           }
+          }
+         ],
+         "versao": 1
+        },
+        "textoPergunta": "Comentários e Observações",
+        "limiteCaracteres": 700
+       },
+       "sequencial": 5,
+       "mascara": null,
+       "placeholder": "Registre seus comentários e observações sobre a destinação do subsídio.",
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18395,
+       "id_questao": 1934,
+       "nome": "Comentários e Observações",
+       "descricao": null,
+       "tipo_questao": "textarea",
+       "tag": "comentarios_observacoes_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "regras": {
+         "itens": [
+          {
+           "id": "regra_vis_comentarios_nao_1_5",
+           "tipo": "visibilidade",
+           "efeito": {
+            "mostrar": true
+           },
+           "quando": {
+            "valor": false,
+            "escopo": "intra",
+            "operador": "eq",
+            "fonteIdQuestaoEtapa": 18393
+           }
+          }
+         ],
+         "versao": 1
+        },
+        "textoPergunta": "Comentários e Observações",
+        "limiteCaracteres": 700
+       },
+       "sequencial": 6,
+       "mascara": null,
+       "placeholder": "Registre seus comentários e observações sobre a destinação do subsídio.",
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id_secao": 2650,
+   "etapas": [
+    {
+     "id_etapa": 3478,
+     "nome": "Upload de arquivos",
+     "questoes": [
+      {
+       "id_questao_etapa": 18396,
+       "id_questao": 1937,
+       "nome": "PDF com publicação do resultado no Diário Oficial ou meio oficial de comunicação, se houver",
+       "descricao": null,
+       "tipo_questao": "anexo",
+       "tag": "upload_diario_oficial_1_5",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "formatos": [
+         ".pdf"
+        ],
+        "multiplos": true,
+        "textoPergunta": "PDF com publicação do resultado no Diário Oficial ou meio oficial de comunicação, se houver"
+       },
+       "sequencial": 1,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18397,
+       "id_questao": 2388,
+       "nome": "Documentação comprobatória de que o espaço ou equipamento cultural contemplado possui mais de 2 (dois) anos de funcionamento regular, conforme art. 10 da Lei 14.399/2022.",
+       "descricao": null,
+       "tipo_questao": "anexo",
+       "tag": "comprovacao_funcionamento_espaco_resultado_1_5",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "multiplos": true,
+        "textoPergunta": "Documentação comprobatória de que o espaço ou equipamento cultural contemplado possui mais de 2 (dois) anos de funcionamento regular, conforme art. 10 da Lei 14.399/2022."
+       },
+       "sequencial": 2,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18398,
+       "id_questao": 1938,
+       "nome": "Outros documentos",
+       "descricao": null,
+       "tipo_questao": "anexo",
+       "tag": "upload_outros_docs_1_5",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "multiplos": true,
+        "textoPergunta": "Outros documentos"
+       },
+       "sequencial": 3,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18399,
+       "id_questao": 1935,
+       "nome": "Planilha de resultados",
+       "descricao": null,
+       "tipo_questao": "anexo",
+       "tag": "upload_planilha_csv_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "formatos": [
+         ".csv",
+         ".xlsx"
+        ],
+        "multiplos": false,
+        "tamanhoMaxMb": 30,
+        "textoPergunta": "Planilha de resultados"
+       },
+       "sequencial": 4,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18400,
+       "id_questao": 2389,
+       "nome": "Planilha/PDF de comissão avaliadora",
+       "descricao": null,
+       "tipo_questao": "tabela",
+       "tag": "informacao_comissao_avaliadora_resultado_1_5",
+       "requerida": true,
+       "opcao": null,
+       "config": {
+        "tabela": {
+         "linhas": [],
+         "colunas": [
+          {
+           "id": "nome",
+           "nome": "Nome",
+           "tipo": "text",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": "Informe o nome completo do integrante.",
+           "valorMaximo": null,
+           "valorMinimo": null,
+           "maxCaracteres": 120,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "cpf",
+           "nome": "CPF",
+           "tipo": "text",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": "000.000.000-00",
+           "valorMaximo": null,
+           "valorMinimo": null,
+           "maxCaracteres": 14,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "vinculo",
+           "nome": "Vínculo",
+           "tipo": "escolha_unica",
+           "estilo": null,
+           "opcoes": [
+            "contratado",
+            "servidor público",
+            "voluntário",
+            "integrante de conselho de cultura"
+           ],
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": null,
+           "valorMaximo": null,
+           "valorMinimo": null,
+           "maxCaracteres": null,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          },
+          {
+           "id": "categoria_grupo",
+           "nome": "Categoria ou grupo de propostas avaliadas",
+           "tipo": "text",
+           "estilo": null,
+           "opcoes": null,
+           "formula": null,
+           "formatoData": null,
+           "obrigatoria": true,
+           "placeholder": "Informe a categoria ou o grupo de propostas analisadas.",
+           "valorMaximo": null,
+           "valorMinimo": null,
+           "maxCaracteres": 120,
+           "minCaracteres": null,
+           "somenteLeitura": false
+          }
+         ],
+         "maxLinhas": null,
+         "minLinhas": 1,
+         "linhaModelo": {
+          "celulas": {
+           "cpf": {
+            "valor": null,
+            "fixado": false
+           },
+           "nome": {
+            "valor": null,
+            "fixado": false
+           },
+           "vinculo": {
+            "valor": null,
+            "fixado": false
+           },
+           "categoria_grupo": {
+            "valor": null,
+            "fixado": false
+           }
+          }
+         },
+         "acoesPermitidas": [
+          "adicionar",
+          "editar",
+          "excluir"
+         ],
+         "permitirNovasLinhas": true,
+         "textoBotaoAdicionar": "Adicionar integrante",
+         "formaDePreenchimento": "direta",
+         "habilitarBuscaLinhas": false
+        },
+        "buttonLabel": "Adicionar integrante",
+        "textoPergunta": "Planilha/PDF de comissão avaliadora"
+       },
+       "sequencial": 5,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18401,
+       "id_questao": 1980,
+       "nome": "Comprovantes da comissão avaliadora",
+       "descricao": null,
+       "tipo_questao": "anexo",
+       "tag": "upload_comissao_avaliadora",
+       "requerida": false,
+       "opcao": null,
+       "config": {
+        "formatos": [
+         ".pdf",
+         ".xlsx",
+         ".xls",
+         ".csv"
+        ],
+        "multiplos": true,
+        "textoPergunta": "Comprovantes da comissão avaliadora"
+       },
+       "sequencial": 6,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      },
+      {
+       "id_questao_etapa": 18402,
+       "id_questao": 2094,
+       "nome": "Declaração de responsabilidade e veracidade",
+       "descricao": null,
+       "tipo_questao": "múltipla escolha",
+       "tag": "declaracoes_ciencia_resultado_1_5",
+       "requerida": true,
+       "opcao": {
+        "itens": [
+         {
+          "id": "declaracao_integral",
+          "tipo": "simples",
+          "label": "Declaro, sob as penas da legislação em vigor, que as informações prestadas são verdadeiras, que a execução dos recursos está em conformidade com as regras e os normativos da Política Nacional Aldir Blanc de Fomento à Cultura e que este edital, bem como os demais procedimentos a ele relacionados, observa o Manual de Marcas disponibilizado pelo Ministério da Cultura, nos termos do art. 22 do Decreto nº 11.740/2023."
+         }
+        ],
+        "limiteMarcacoes": 1,
+        "limiteMinimoMarcacoes": 1
+       },
+       "config": {
+        "textoPergunta": "Declaração de responsabilidade e veracidade"
+       },
+       "sequencial": 7,
+       "mascara": null,
+       "placeholder": null,
+       "opcao_contraria": null,
+       "permite_inclusao_outros": null,
+       "valor_minimo": null,
+       "valor_maximo": null,
+       "depende_de": null,
+       "somente_leitura": false,
+       "editavel": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
